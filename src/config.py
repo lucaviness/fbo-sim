@@ -54,6 +54,6 @@ def load_config(path=DEFAULT_PATH):
         raw = yaml.safe_load(f)
     cfg = Cfg(raw)
     for p, leaf in cfg.leaves():
-        if leaf["source"] not in VALID_SOURCES:
+        if str(leaf["source"]).split(":")[0].strip() not in VALID_SOURCES:
             raise ValueError(f"{p}: source must be one of {VALID_SOURCES}")
     return cfg

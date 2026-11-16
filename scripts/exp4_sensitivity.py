@@ -20,6 +20,9 @@ REOPT_REPS = 100
 
 def scenarios(cfg):
     sc = cfg.scenarios
+    base = cfg.demand.field_arrivals_weekday * cfg.demand.fbo_share       # our weekday arrivals
+    jsx = sc.jsx_arrivals_per_day                                         # all JSX flights come to us
+    jsx_mix = [(base * p + jsx * (i == 3)) / (base + jsx) for i, p in enumerate(cfg.demand.class_probs)]
     return [
         ("base (weekday)", {}, False),
         ("demand -20%", {"demand.demand_mult": 0.8}, False),
@@ -27,7 +30,8 @@ def scenarios(cfg):
         ("busy event day", {"demand.demand_mult": sc.event_day_mult, "demand.class_probs": sc.event_day_class_probs}, False),
         ("longer jet fueling", {"service.pump_rate": {"100LL": cfg.service.pump_rate["100LL"], "JetA": sc.slow_fuel_pump_jeta},
                                 "service.fuel_setup_min": sc.slow_fuel_setup}, False),
-        ("overdispersed days (cv 0.3)", {"demand.daily_cv": sc.overdispersed_cv}, False),
+        ("JSX handled by our FBO", {"demand.demand_mult": (base + jsx) / base, "demand.class_probs": jsx_mix}, False),
+        ("more variable days (cv 0.3)", {"demand.daily_cv": sc.overdispersed_cv}, False),
         ("weekend", {}, True),
     ]
 
@@ -62,7 +66,7 @@ def main():
     cases = ["baseline", "exp3 optimum", "re-optimised"]
     for metric, hw, xlabel, fname, scale in [("on_time", "on_time_hw", "% departures on time", "exp4_on_time.png", 100),
                                              ("total_cost", "total_cost_hw", "total cost, USD per day", "exp4_cost.png", 1)]:
-        fig, ax = plt.subplots(figsize=(7, 4.2))
+        fig, ax = plt.subplots(figsize=(7, 4.6))
         for i, cs in enumerate(cases):
             d = df[df.case == cs].set_index("scenario").loc[names]
             y = [len(names) - 1 - k + (1 - i) * 0.22 for k in range(len(names))]

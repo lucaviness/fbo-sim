@@ -32,7 +32,7 @@ def required_reps(pilot, target_hw, level=0.95):
     x = np.asarray(pilot, dtype=float)
     x = x[~np.isnan(x)]
     s = x.std(ddof=1)
-    n = max(2, len(x))
+    n = 2
     while stats.t.ppf(0.5 + level / 2, n - 1) * s / math.sqrt(n) > target_hw:
         n += 1
         if n > 10_000_000:

@@ -13,7 +13,7 @@ def _daily_counts(cfg, n):
 
 
 def test_poisson_demand_is_not_overdispersed_and_extension_is():
-    cfg = load_config()
+    cfg = load_config().override({"demand.daily_cv": 0.0})
     plain = daily_dispersion(_daily_counts(cfg, 400))
     assert 0.8 < plain["vmr"] < 1.2
     od = daily_dispersion(_daily_counts(cfg.override({"demand.daily_cv": 0.3}), 400))

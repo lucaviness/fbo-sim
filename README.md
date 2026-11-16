@@ -2,8 +2,9 @@
 
 Luca Caviness and Patrick Yeh. Discrete-event simulation of line service (parking, fueling, towing)
 at a fixed-base operator on Oakland North Field, used to choose tech shift patterns and fuel-truck
-counts. **All parameters are currently ASSUMPTIONS** (see `config.yaml`); results are provisional
-until real data replaces them.
+counts. Arrival volume, hourly pattern, class mix and daily variation come from OpenSky data
+(May-Oct 2026); **all other parameters are still ASSUMPTIONS** (see `config.yaml`), so results are
+provisional.
 
 ## Setup
 ```
@@ -22,8 +23,8 @@ Developed on Python 3.14, macOS. Run everything from the repo root.
 |---|---|---|
 | `.venv/bin/python -m scripts.exp1_baseline` | Baseline schedule, all metrics with 95% CIs, dispatch rules, sample size, CRN demo | ~10 s |
 | `.venv/bin/python -m scripts.exp2_sipp` | SIPP and lagged SIPP staffing vs. simulation | ~5 s |
-| `.venv/bin/python -m scripts.exp3_shift_opt` | Minimum-cost shift pattern and truck fleet | ~1.5 min |
-| `.venv/bin/python -m scripts.exp4_sensitivity` | Demand ±20%, event day, longer jet fueling, overdispersion, weekend | see results/exp4_log.txt |
+| `.venv/bin/python -m scripts.exp3_shift_opt` | Minimum-cost shift pattern and truck fleet | ~15 s |
+| `.venv/bin/python -m scripts.exp4_sensitivity` | Demand ±20%, event day, longer jet fueling, JSX, more variable days, weekend | see results/exp4_log.txt |
 
 Run exp3 before exp4 (exp4 reads `results/exp3_best.json`). Every script writes CSVs and PNGs to
 `results/`; every number in `report/draft_report.md` comes from those files.
@@ -58,12 +59,19 @@ report/draft_report.md draft report
 DECISIONS.md           modeling decisions, alternatives, reasons
 ```
 
-## Using real data later
-1. `scripts/pull_opensky.py START STOP` writes `data/koak_arrivals.csv` (UNTESTED: written without
-   credentials). Any CSV with columns `arrival_time_utc, callsign, typecode` works.
-2. `.venv/bin/python -m scripts.build_profile data/koak_arrivals.csv` writes
-   `results/data_profile.json` (hourly shape, daily counts, class mix, overdispersion test).
-3. Copy the values into `config.yaml`, change their source tag to `DATA`, rerun the experiments.
+## Rebuilding the arrival inputs from OpenSky
+Raw data is not in the repo (`data/` is git-ignored). To rebuild it you need an OpenSky account
+with an API client credential file (default path `~/Downloads/credentials.json`, or set
+`$OPENSKY_CREDENTIALS`); six months costs about 2,800 of the 4,000 daily API credits.
+```
+.venv/bin/python -m scripts.pull_opensky_api 2026-05-01 2026-10-31   # data/koak_flights_raw.csv, ~5 min
+curl -L -o data/aircraft_db/aircraft-database-complete-2025-08.csv \
+  https://s3.opensky-network.org/data-samples/metadata/aircraft-database-complete-2025-08.csv
+.venv/bin/python -m scripts.join_aircraft_types                      # data/koak_arrivals.csv
+.venv/bin/python -m scripts.build_profile data/koak_arrivals.csv     # results/data_profile*.json
+```
+The values in `results/data_profile.json` are copied into `config.yaml` by hand with a DATA source
+tag (DECISIONS D-26). `scripts/pull_opensky.py` is the Trino version, untested (access pending).
 
 Print the parameter table for the report:
 `.venv/bin/python -c "from src.config import load_config; print(load_config().assumption_table())"`

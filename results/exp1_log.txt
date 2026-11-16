@@ -1,0 +1,59 @@
+late jobs: 70 {'minutes_late': 9.6, 'lead_time': 46.0, 'duration': 11.3, 'waited': 50.2} | share that could not have made it even if started at once: 0.0
+                                  0  ...                   3
+case             weekday / edf_fcfs  ...  weekend / edf_fcfs
+n_reps                          200  ...                 200
+on_time                        0.99  ...                0.99
+on_time_hw                    0.004  ...               0.004
+n_late                         0.31  ...               0.285
+n_late_hw                     0.136  ...               0.114
+mean_wait                     2.009  ...                1.92
+mean_wait_hw                  0.236  ...               0.208
+p90_wait                      6.826  ...               6.692
+p90_wait_hw                   0.812  ...               0.802
+tech_util                     0.346  ...               0.332
+tech_util_hw                  0.009  ...               0.009
+util_JetA                     0.096  ...               0.092
+util_JetA_hw                  0.003  ...               0.003
+util_100LL                    0.056  ...               0.054
+util_100LL_hw                 0.002  ...               0.002
+labor_cost                   1800.0  ...              1800.0
+labor_cost_hw                   0.0  ...                 0.0
+truck_cost                    400.0  ...               400.0
+truck_cost_hw                   0.0  ...                 0.0
+penalty_cost                   62.0  ...                57.0
+penalty_cost_hw              27.162  ...              22.778
+wait_cost                    66.499  ...              59.831
+wait_cost_hw                  9.875  ...               7.939
+total_cost                 2328.499  ...            2316.831
+total_cost_hw                 34.58  ...              28.267
+
+[26 rows x 4 columns]
+                              case  n_reps  ...  total_cost  total_cost_hw
+0    edf_fcfs, arrival slack 5 min     200  ...    2328.506         33.878
+1   edf_fcfs, arrival slack 15 min     200  ...    2328.499         34.580
+2   edf_fcfs, arrival slack 30 min     200  ...    2304.941         28.820
+3   edf_fcfs, arrival slack 45 min     200  ...    2293.165         23.597
+4   edf_fcfs, arrival slack 60 min     200  ...    2287.640         18.320
+5   edf_fcfs, arrival slack 90 min     200  ...    2287.546         15.122
+6  edf_fcfs, arrival slack 120 min     200  ...    2294.636         17.000
+7                             fcfs     200  ...    2290.246         20.038
+
+[8 rows x 10 columns]
+                  comparison      metric  mean_diff  half_width
+0            edf_fcfs - fcfs     on_time    -0.0075      0.0035
+1            edf_fcfs - fcfs   mean_wait    -0.2264      0.1521
+2            edf_fcfs - fcfs  total_cost    38.2525     20.4723
+3  edf_fcfs - arrivals_first     on_time     0.0003      0.0006
+4  edf_fcfs - arrivals_first   mean_wait     0.0408      0.0269
+5  edf_fcfs - arrivals_first  total_cost    -0.3676      3.9126
+       metric  pilot_std  ...  target_half_width  required_reps
+0     on_time     0.0294  ...              0.005            136
+1   mean_wait     1.6955  ...              0.250            180
+2  total_cost   247.9932  ...             25.000            381
+
+[3 rows x 5 columns]
+       metric  diff_crn  ...  hw_independent  variance_ratio_ind_over_crn
+0     on_time    0.0091  ...          0.0041                       1.1596
+1  total_cost  257.4406  ...         34.9927                       1.2139
+
+[2 rows x 6 columns]
