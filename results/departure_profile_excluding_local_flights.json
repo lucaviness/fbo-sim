@@ -1,0 +1,223 @@
+{
+  "n_arrivals_kept": 8342,
+  "n_dropped_as_airline_or_cargo": 26957,
+  "share_unknown_type": 0.11807719971229921,
+  "field_arrivals_weekday": 46.81818181818182,
+  "field_arrivals_weekend": 40.79245283018868,
+  "hourly_shape": [
+    0.005339805825242718,
+    0.0040453074433656954,
+    0.0022653721682847896,
+    0.0014563106796116503,
+    0.0022653721682847896,
+    0.009546925566343041,
+    0.02621359223300971,
+    0.04110032362459547,
+    0.05970873786407767,
+    0.07686084142394822,
+    0.08349514563106795,
+    0.08220064724919093,
+    0.07993527508090614,
+    0.07944983818770227,
+    0.07718446601941747,
+    0.07459546925566342,
+    0.07071197411003236,
+    0.0656957928802589,
+    0.05258899676375404,
+    0.03559870550161812,
+    0.02459546925566343,
+    0.023948220064724916,
+    0.013106796116504855,
+    0.008090614886731391
+  ],
+  "daily_by_class_weekday": {
+    "piston": 10.106060606060606,
+    "turboprop": 3.8181818181818183,
+    "light_mid_jet": 17.87878787878788,
+    "large_jet": 9.416666666666666,
+    "unknown": 5.598484848484849
+  },
+  "class_probs": [
+    0.2562185673508223,
+    0.09541932853065108,
+    0.4291151284490961,
+    0.21924697566943047
+  ],
+  "weekday_daily_dispersion": {
+    "mean": 46.81818181818182,
+    "variance": 76.33310201249132,
+    "vmr": 1.6304157711405913,
+    "p_value_overdispersed": 6.931966656489719e-06,
+    "implied_daily_cv": 0.11603961060019824
+  },
+  "weekday_hourly_dispersion": [
+    {
+      "hour": 0,
+      "mean": 0.25,
+      "variance": 0.2805,
+      "vmr": 1.1221,
+      "p_value_overdispersed": 0.1607
+    },
+    {
+      "hour": 1,
+      "mean": 0.1894,
+      "variance": 0.231,
+      "vmr": 1.2198,
+      "p_value_overdispersed": 0.0442
+    },
+    {
+      "hour": 2,
+      "mean": 0.1061,
+      "variance": 0.0955,
+      "vmr": 0.9008,
+      "p_value_overdispersed": 0.7852
+    },
+    {
+      "hour": 3,
+      "mean": 0.0682,
+      "variance": 0.064,
+      "vmr": 0.9389,
+      "p_value_overdispersed": 0.6784
+    },
+    {
+      "hour": 4,
+      "mean": 0.1061,
+      "variance": 0.0955,
+      "vmr": 0.9008,
+      "p_value_overdispersed": 0.7852
+    },
+    {
+      "hour": 5,
+      "mean": 0.447,
+      "variance": 0.4323,
+      "vmr": 0.9671,
+      "p_value_overdispersed": 0.59
+    },
+    {
+      "hour": 6,
+      "mean": 1.2273,
+      "variance": 1.3678,
+      "vmr": 1.1145,
+      "p_value_overdispersed": 0.1751
+    },
+    {
+      "hour": 7,
+      "mean": 1.9242,
+      "variance": 1.7194,
+      "vmr": 0.8936,
+      "p_value_overdispersed": 0.803
+    },
+    {
+      "hour": 8,
+      "mean": 2.7955,
+      "variance": 2.6067,
+      "vmr": 0.9325,
+      "p_value_overdispersed": 0.6977
+    },
+    {
+      "hour": 9,
+      "mean": 3.5985,
+      "variance": 3.5246,
+      "vmr": 0.9795,
+      "p_value_overdispersed": 0.5502
+    },
+    {
+      "hour": 10,
+      "mean": 3.9091,
+      "variance": 3.7169,
+      "vmr": 0.9508,
+      "p_value_overdispersed": 0.6418
+    },
+    {
+      "hour": 11,
+      "mean": 3.8485,
+      "variance": 3.7784,
+      "vmr": 0.9818,
+      "p_value_overdispersed": 0.5426
+    },
+    {
+      "hour": 12,
+      "mean": 3.7424,
+      "variance": 5.1545,
+      "vmr": 1.3773,
+      "p_value_overdispersed": 0.0027
+    },
+    {
+      "hour": 13,
+      "mean": 3.7197,
+      "variance": 3.2109,
+      "vmr": 0.8632,
+      "p_value_overdispersed": 0.8687
+    },
+    {
+      "hour": 14,
+      "mean": 3.6136,
+      "variance": 3.3534,
+      "vmr": 0.928,
+      "p_value_overdispersed": 0.7109
+    },
+    {
+      "hour": 15,
+      "mean": 3.4924,
+      "variance": 3.1221,
+      "vmr": 0.894,
+      "p_value_overdispersed": 0.8021
+    },
+    {
+      "hour": 16,
+      "mean": 3.3106,
+      "variance": 3.4524,
+      "vmr": 1.0428,
+      "p_value_overdispersed": 0.3509
+    },
+    {
+      "hour": 17,
+      "mean": 3.0758,
+      "variance": 3.2003,
+      "vmr": 1.0405,
+      "p_value_overdispersed": 0.3577
+    },
+    {
+      "hour": 18,
+      "mean": 2.4621,
+      "variance": 2.5558,
+      "vmr": 1.0381,
+      "p_value_overdispersed": 0.365
+    },
+    {
+      "hour": 19,
+      "mean": 1.6667,
+      "variance": 1.9033,
+      "vmr": 1.142,
+      "p_value_overdispersed": 0.1272
+    },
+    {
+      "hour": 20,
+      "mean": 1.1515,
+      "variance": 1.2746,
+      "vmr": 1.1069,
+      "p_value_overdispersed": 0.1903
+    },
+    {
+      "hour": 21,
+      "mean": 1.1212,
+      "variance": 1.3592,
+      "vmr": 1.2123,
+      "p_value_overdispersed": 0.0494
+    },
+    {
+      "hour": 22,
+      "mean": 0.6136,
+      "variance": 0.6053,
+      "vmr": 0.9864,
+      "p_value_overdispersed": 0.5275
+    },
+    {
+      "hour": 23,
+      "mean": 0.3788,
+      "variance": 0.405,
+      "vmr": 1.0693,
+      "p_value_overdispersed": 0.2778
+    }
+  ]
+}

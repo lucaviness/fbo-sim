@@ -1,0 +1,25 @@
+base (weekday)               baseline        on time 99.2±0.3  wait 1.91  cost 2312±25
+base (weekday)               exp3 optimum    on time 96.5±0.7  wait 4.30  cost 2045±58
+base (weekday)               staggered five  on time 99.3±0.3  wait 1.52  cost 2146±21
+demand -20%                  baseline        on time 99.8±0.2  wait 1.29  cost 2245±12
+demand -20%                  exp3 optimum    on time 98.6±0.5  wait 2.91  cost 1835±29
+demand -20%                  staggered five  on time 99.7±0.2  wait 0.97  cost 2091±10
+demand +20%                  baseline        on time 98.0±0.6  wait 3.05  cost 2470±55
+demand +20%                  exp3 optimum    on time 92.9±1.2  wait 6.93  cost 2485±115
+demand +20%                  staggered five  on time 98.1±0.5  wait 2.23  cost 2274±46
+busy event day               baseline        on time 74.4±2.9  wait 18.89  cost 5818±512
+busy event day               exp3 optimum    on time 50.7±3.5  wait 53.31  cost 9426±808
+busy event day               staggered five  on time 73.8±2.7  wait 9.85  cost 5233±400
+longer jet fueling           baseline        on time 92.7±1.3  wait 5.68  cost 2839±107
+longer jet fueling           exp3 optimum    on time 80.1±2.4  wait 13.13  cost 3387±231
+longer jet fueling           staggered five  on time 89.1±1.5  wait 3.74  cost 2859±120
+JSX handled by our FBO       baseline        on time 95.8±1.0  wait 4.51  cost 2714±107
+JSX handled by our FBO       exp3 optimum    on time 87.8±1.7  wait 10.23  cost 3061±194
+JSX handled by our FBO       staggered five  on time 96.2±0.8  wait 2.94  cost 2464±78
+more variable days (cv 0.3)  baseline        on time 97.8±0.9  wait 2.57  cost 2506±132
+more variable days (cv 0.3)  exp3 optimum    on time 94.5±1.6  wait 6.11  cost 2421±293
+more variable days (cv 0.3)  staggered five  on time 98.3±0.7  wait 1.65  cost 2261±88
+weekend                      baseline        on time 99.3±0.3  wait 1.64  cost 2288±18
+weekend                      exp3 optimum    on time 97.1±0.6  wait 3.71  cost 1957±40
+weekend                      staggered five  on time 99.1±0.3  wait 1.23  cost 2137±19
+wrote /Users/lucaviness/dev/fbo-sim/scripts/../results/report_tables.md

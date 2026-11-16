@@ -39,8 +39,8 @@ matter more than sophistication. Explain choices in plain language.
 - Run everything from the repo root with `.venv/bin/python -m ...` (see README).
 
 ## Current state
-- Arrival volume, hourly shape, class mix and daily variation are DATA (OpenSky, May-Oct 2026; see
-  DECISIONS D-24 to D-28). Everything else is still ASSUMPTION; results are provisional.
+- Arrival and departure volume, hourly shapes, class mix and daily variation are DATA (OpenSky,
+  May-Oct 2026; see DECISIONS D-24 to D-30). Everything else is still ASSUMPTION; results are provisional.
 - Raw flight data lives in `data/` (git-ignored; do not commit or redistribute it). OpenSky API
   credentials stay outside the repo.
 - Open decisions are listed in the GitHub issues and flagged in `DECISIONS.md` (D-06, D-14, D-15, D-25).

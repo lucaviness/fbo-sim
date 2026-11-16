@@ -1,5 +1,6 @@
 """Turn a table of observed KOAK arrivals into model inputs (drop-in replacement for the ASSUMPTION
-profile). Input columns: arrival_time_utc, callsign, typecode. Source can be OpenSky (see
+profile). Input columns: arrival_time_utc (or departure_time_utc), callsign, typecode; optional icao_class
+and other_airport. Source can be OpenSky (see
 scripts/pull_opensky.py) or anything else with those three columns.
 
 Steps: UTC -> America/Los_Angeles; drop airline/cargo (South Field) by callsign prefix and type;
@@ -35,17 +36,17 @@ CLASS_OF_TYPE = {
 TYPE_TO_CLASS = {t: c for c, ts in CLASS_OF_TYPE.items() for t in ts}
 
 
-def prepare(df, exclude_local=False, airport="KOAK"):
+def prepare(df, exclude_local=False, airport="KOAK", time_col="arrival_time_utc"):
     """Returns the filtered GA/business arrivals with local time, hour, date, weekend flag, class."""
     d = df.copy()
-    d["local"] = pd.to_datetime(d["arrival_time_utc"], utc=True).dt.tz_convert("America/Los_Angeles")
+    d["local"] = pd.to_datetime(d[time_col], utc=True).dt.tz_convert("America/Los_Angeles")
     cs = d["callsign"].fillna("").str.strip().str.upper()
     tc = d["typecode"].fillna("").str.strip().str.upper()
     ic = (d["icao_class"] if "icao_class" in d else pd.Series("", index=d.index)).fillna("").str.upper()
     heli = ic.str.startswith("H") | ic.str.startswith("G") | tc.isin(HELICOPTER_TYPES)   # helicopters, gyrocopters
     keep = ~cs.str[:3].isin(AIRLINE_PREFIXES + SCHEDULED_CHARTER_PREFIXES) & ~tc.isin(AIRLINER_TYPES) & ~heli
-    if exclude_local and "dep_airport" in d:
-        keep &= d["dep_airport"].fillna("") != airport              # local flights that took off here
+    if exclude_local and "other_airport" in d:
+        keep &= d["other_airport"].fillna("") != airport              # local flights that took off here
     d = d[keep].copy()
     # class: by type code if we know it, else by the ICAO class (engine count + engine type)
     by_engine = ic[keep].str[-1].map({"P": "piston", "T": "turboprop", "J": "light_mid_jet"})
@@ -65,9 +66,9 @@ def daily_hour_counts(d, weekend):
     return tab.to_numpy()
 
 
-def build_profile(df, exclude_local=False):
+def build_profile(df, exclude_local=False, time_col="arrival_time_utc"):
     """Dict of DATA-ready values for config.yaml plus the overdispersion report."""
-    d = prepare(df, exclude_local)
+    d = prepare(df, exclude_local, time_col=time_col)
     wd, we = daily_hour_counts(d, False), daily_hour_counts(d, True)
     known = d[d["class"] != "unknown"]
     mix = known["class"].value_counts(normalize=True)

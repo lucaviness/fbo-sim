@@ -60,19 +60,23 @@ report/draft_report.md draft report
 DECISIONS.md           modeling decisions, alternatives, reasons
 ```
 
-## Rebuilding the arrival inputs from OpenSky
-Raw data is not in the repo (`data/` is git-ignored). To rebuild it you need an OpenSky account
-with an API client credential file (default path `~/Downloads/credentials.json`, or set
-`$OPENSKY_CREDENTIALS`); six months costs about 2,800 of the 4,000 daily API credits.
+## Rebuilding the data inputs from OpenSky
+Raw data is not in the repo (`data/` is git-ignored). Arrivals come from the REST API (needs an API
+client credential file, default `~/Downloads/credentials.json` or `$OPENSKY_CREDENTIALS`; six months
+costs about 2,800 of the 4,000 daily credits). Departures come from the Trino database (needs Trino
+access and `username = ...` in pyopensky's settings file; a browser window opens for login).
 ```
-.venv/bin/python -m scripts.pull_opensky_api 2026-05-01 2026-10-31   # data/koak_flights_raw.csv, ~5 min
+.venv/bin/python -m scripts.pull_opensky_api 2026-05-01 2026-10-31          # arrivals, ~5 min
+.venv/bin/python -m scripts.pull_opensky departures 2026-05-01 2026-10-31   # departures, ~1 min
 curl -L -o data/aircraft_db/aircraft-database-complete-2025-08.csv \
   https://s3.opensky-network.org/data-samples/metadata/aircraft-database-complete-2025-08.csv
-.venv/bin/python -m scripts.join_aircraft_types                      # data/koak_arrivals.csv
+.venv/bin/python -m scripts.join_aircraft_types arrivals
+.venv/bin/python -m scripts.join_aircraft_types departures
 .venv/bin/python -m scripts.build_profile data/koak_arrivals.csv     # results/data_profile*.json
+.venv/bin/python -m scripts.build_profile data/koak_departures.csv   # results/departure_profile*.json
 ```
-The values in `results/data_profile.json` are copied into `config.yaml` by hand with a DATA source
-tag (DECISIONS D-26). `scripts/pull_opensky.py` is the Trino version, untested (access pending).
+The profile values are copied into `config.yaml` by hand with a DATA source tag (DECISIONS D-26,
+D-30). OpenSky data must be cited (see the report's references) and not redistributed.
 
 Print the parameter table for the report:
 `.venv/bin/python -c "from src.config import load_config; print(load_config().assumption_table())"`
