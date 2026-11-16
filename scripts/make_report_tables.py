@@ -70,6 +70,9 @@ def main():
     if os.path.exists(out("exp4_sensitivity.csv")):
         e4 = pd.read_csv(out("exp4_sensitivity.csv"))
         parts.append(md("T15. Sensitivity (200 hold-out days per scenario)", service_table(e4, ["scenario", "case", "schedule", "jeta_trucks"])))
+    if os.path.exists(out("exp4b_robust.csv")):
+        e = pd.read_csv(out("exp4b_robust.csv"))
+        parts.append(md("T16. Fixed schedules across scenarios (200 hold-out days)", service_table(e, ["scenario", "case", "schedule", "jeta_trucks"])))
     with open(out("report_tables.md"), "w") as f:
         f.write("\n".join(parts))
     print("wrote", out("report_tables.md"))

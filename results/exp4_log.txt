@@ -1,3 +1,34 @@
-base (weekday): re-optimised in 20 s -> 06:00x2 12:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
-demand -20%: re-optimised in 19 s -> 06:00x1 10:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
-demand +20%: re-optimised in 142 s -> 06:00x2 09:00x1 14:00x2 22:00x1 {'100LL': 1, 'JetA': 1}
+base (weekday): re-optimised in 17 s -> 06:00x1 10:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
+demand -20%: re-optimised in 4 s -> 06:00x1 10:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
+demand +20%: re-optimised in 24 s -> 06:00x1 08:00x1 12:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
+busy event day: re-optimised in 1101 s -> 06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 2}
+longer jet fueling: re-optimised in 180 s -> 06:00x1 08:00x1 12:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 2}
+JSX handled by our FBO: re-optimised in 44 s -> 06:00x1 08:00x1 12:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
+more variable days (cv 0.3): re-optimised in 40 s -> 06:00x1 07:00x1 12:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
+weekend: re-optimised in 8 s -> 06:00x1 10:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
+                       scenario          case                                         schedule  jeta_trucks  avgas_trucks  on_time  on_time_hw  mean_wait  mean_wait_hw  total_cost  total_cost_hw
+0                base (weekday)      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.990       0.004      1.911         0.195    2320.539         26.840
+1                base (weekday)  exp3 optimum                  06:00x1 10:00x1 14:00x1 22:00x1            1             1    0.968       0.007      4.266         0.439    2031.995         58.069
+2                base (weekday)  re-optimised                  06:00x1 10:00x1 14:00x1 22:00x1            1             1    0.968       0.007      4.266         0.439    2031.995         58.069
+3                   demand -20%      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.998       0.001      1.198         0.137    2240.068          8.391
+4                   demand -20%  exp3 optimum                  06:00x1 10:00x1 14:00x1 22:00x1            1             1    0.985       0.005      2.826         0.293    1835.840         26.470
+5                   demand -20%  re-optimised                  06:00x1 10:00x1 14:00x1 22:00x1            1             1    0.985       0.005      2.826         0.293    1835.840         26.470
+6                   demand +20%      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.981       0.005      3.048         0.296    2467.981         52.464
+7                   demand +20%  exp3 optimum                  06:00x1 10:00x1 14:00x1 22:00x1            1             1    0.936       0.011      6.558         0.636    2428.058        109.944
+8                   demand +20%  re-optimised          06:00x1 08:00x1 12:00x1 14:00x1 22:00x1            1             1    0.984       0.004      2.153         0.232    2249.268         39.493
+9                busy event day      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.769       0.027     18.399         3.152    5551.123        474.559
+10               busy event day  exp3 optimum                  06:00x1 10:00x1 14:00x1 22:00x1            1             1    0.523       0.033     52.637         7.492    9273.329        813.218
+11               busy event day  re-optimised  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            2             1    0.983       0.005      2.593         0.277    2873.950         66.022
+12           longer jet fueling      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.928       0.013      5.670         0.698    2837.238        108.556
+13           longer jet fueling  exp3 optimum                  06:00x1 10:00x1 14:00x1 22:00x1            1             1    0.805       0.024     12.640         1.838    3361.146        238.667
+14           longer jet fueling  re-optimised          06:00x1 08:00x1 12:00x1 14:00x1 22:00x1            2             1    0.955       0.007      4.032         0.520    2612.514         62.660
+15       JSX handled by our FBO      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.961       0.010      4.366         0.526    2685.915        110.597
+16       JSX handled by our FBO  exp3 optimum                  06:00x1 10:00x1 14:00x1 22:00x1            1             1    0.885       0.016      9.674         1.240    2980.875        185.410
+17       JSX handled by our FBO  re-optimised          06:00x1 08:00x1 12:00x1 14:00x1 22:00x1            1             1    0.967       0.007      2.835         0.330    2423.307         68.167
+18  more variable days (cv 0.3)      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.975       0.010      2.636         0.597    2540.198        148.222
+19  more variable days (cv 0.3)  exp3 optimum                  06:00x1 10:00x1 14:00x1 22:00x1            1             1    0.948       0.016      5.999         1.899    2391.671        284.098
+20  more variable days (cv 0.3)  re-optimised          06:00x1 07:00x1 12:00x1 14:00x1 22:00x1            1             1    0.985       0.007      1.812         0.292    2252.146         92.665
+21                      weekend      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.994       0.003      1.659         0.177    2284.683         19.535
+22                      weekend  exp3 optimum                  06:00x1 10:00x1 14:00x1 22:00x1            1             1    0.975       0.007      3.662         0.351    1951.986         47.581
+23                      weekend  re-optimised                  06:00x1 10:00x1 14:00x1 22:00x1            1             1    0.975       0.007      3.662         0.351    1951.986         47.581
+.venv/bin/python -m scripts.exp4_sensitivity  8824.33s user 116.86s system 627% cpu 23:43.81 total

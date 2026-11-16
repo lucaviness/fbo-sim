@@ -24,7 +24,8 @@ Developed on Python 3.14, macOS. Run everything from the repo root.
 | `.venv/bin/python -m scripts.exp1_baseline` | Baseline schedule, all metrics with 95% CIs, dispatch rules, sample size, CRN demo | ~10 s |
 | `.venv/bin/python -m scripts.exp2_sipp` | SIPP and lagged SIPP staffing vs. simulation | ~5 s |
 | `.venv/bin/python -m scripts.exp3_shift_opt` | Minimum-cost shift pattern and truck fleet | ~15 s |
-| `.venv/bin/python -m scripts.exp4_sensitivity` | Demand ±20%, event day, longer jet fueling, JSX, more variable days, weekend | see results/exp4_log.txt |
+| `.venv/bin/python -m scripts.exp4_sensitivity` | Demand ±20%, event day, longer jet fueling, JSX, more variable days, weekend | ~25 min (the event day takes 18) |
+| `.venv/bin/python -m scripts.exp4b_robust` | Three fixed schedules (baseline, exp3 optimum, staggered five) across all exp4 scenarios | ~5 s |
 
 Run exp3 before exp4 (exp4 reads `results/exp3_best.json`). Every script writes CSVs and PNGs to
 `results/`; every number in `report/draft_report.md` comes from those files.

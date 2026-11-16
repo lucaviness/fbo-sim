@@ -305,7 +305,52 @@ Figures: `results/exp3_cost_vs_ontime.png` (every evaluated schedule),
 
 ### 6.4 Sensitivity
 
-SENSITIVITY_PLACEHOLDER
+Each scenario is run on 200 hold-out days for three schedules: the baseline, the Section 6.3
+optimum, and the schedule re-optimised for that scenario (exact enumeration on 100 search days).
+Scenario definitions are assumptions (`scenarios` section of `config.yaml`).
+
+| Scenario | Baseline (5 techs, 2 Jet-A) on time % | 6.3 optimum (4 techs) on time % | Re-optimised schedule | Re-optimised on time % | Re-optimised cost $/day |
+|:--|:--|:--|:--|:--|:--|
+| Base weekday | 99.0 ± 0.4 | 96.8 ± 0.7 | 06, 10, 14, 22 (4 techs), 1 Jet-A | 96.8 ± 0.7 | 2032 ± 58 |
+| Demand −20% | 99.8 ± 0.1 | 98.5 ± 0.5 | same | 98.5 ± 0.5 | 1836 ± 26 |
+| Demand +20% | 98.1 ± 0.5 | 93.6 ± 1.1 | 06, 08, 12, 14, 22 (5 techs), 1 Jet-A | 98.4 ± 0.4 | 2249 ± 39 |
+| Busy event day (demand ×1.6, jet-heavy) | 76.9 ± 2.7 | 52.3 ± 3.3 | 06, 07, 10, 13, 14, 22 (6 techs), 2 Jet-A | 98.3 ± 0.5 | 2874 ± 66 |
+| Longer jet fueling (half pump rate, double setup) | 92.8 ± 1.3 | 80.5 ± 2.4 | 06, 08, 12, 14, 22 (5 techs), 2 Jet-A | 95.5 ± 0.7 | 2613 ± 63 |
+| JSX handled by our FBO (+7 large jets/day) | 96.1 ± 1.0 | 88.5 ± 1.6 | 06, 08, 12, 14, 22 (5 techs), 1 Jet-A | 96.7 ± 0.7 | 2423 ± 68 |
+| More variable days (daily cv 0.3) | 97.5 ± 1.0 | 94.8 ± 1.6 | 06, 07, 12, 14, 22 (5 techs), 1 Jet-A | 98.5 ± 0.7 | 2252 ± 93 |
+| Weekend | 99.4 ± 0.3 | 97.5 ± 0.7 | 06, 10, 14, 22 (4 techs), 1 Jet-A | 97.5 ± 0.7 | 1952 ± 48 |
+
+(`results/exp4_sensitivity.csv`; Figures `results/exp4_on_time.png`, `results/exp4_cost.png`.)
+
+- **The four-technician optimum is fragile.** It holds for the base weekday, lower demand and the
+  weekend, but falls below 95% when demand rises 20% (93.6%), if we also handle JSX (88.5%), or with
+  slower jet fueling (80.5%); with more variable days it sits at the target (94.8 ± 1.6%).
+- **A busy event day needs its own plan.** Neither regular schedule copes (77% and 52% on time); six
+  technicians with staggered starts and the second Jet-A truck restore 98%.
+- **The second Jet-A truck earns its place only when jet work grows**: on the event day and with
+  longer fueling times.
+- **Staggered starts keep coming back.** In four scenarios the re-optimised schedule has five
+  technicians starting at 06:00, 08:00 (or 07:00), 12:00, 14:00 and 22:00, which keeps three on duty
+  from 12:00 to 16:00, where the baseline has two.
+
+**One schedule for all scenarios.** That pattern suggested testing "staggered five" (06, 08, 12, 14,
+22; one truck of each type) as a fixed schedule in every scenario (`results/exp4b_robust.csv`):
+
+| Scenario | Staggered five: on time % | Cost $/day | Baseline: on time % | Cost $/day |
+|:--|:--|:--|:--|:--|
+| Base weekday | 99.3 ± 0.3 | 2144 ± 21 | 99.0 ± 0.4 | 2321 ± 27 |
+| Demand +20% | 98.4 ± 0.4 | 2249 ± 39 | 98.1 ± 0.5 | 2468 ± 52 |
+| JSX handled by our FBO | 96.7 ± 0.7 | 2423 ± 68 | 96.1 ± 1.0 | 2686 ± 111 |
+| More variable days | 98.7 ± 0.6 | 2231 ± 80 | 97.5 ± 1.0 | 2540 ± 148 |
+| Weekend | 99.4 ± 0.2 | 2126 ± 16 | 99.4 ± 0.3 | 2285 ± 20 |
+| Longer jet fueling | 89.2 ± 1.5 | 2849 ± 121 | 92.8 ± 1.3 | 2837 ± 109 |
+| Busy event day | 75.2 ± 2.6 | 5038 ± 372 | 76.9 ± 2.7 | 5551 ± 475 |
+
+With the same five technicians as the baseline and one truck fewer, the staggered schedule matches or
+beats the baseline's on-time share in five of seven scenarios and costs about $160 to $310 less per
+day in those five. It costs about $110 per day more than the four-technician optimum on a base
+weekday and in exchange stays above 95% when demand, variability or the customer mix shifts. It does
+not fix the two scenarios driven by jet fueling load: there the single Jet-A truck is the limit.
 
 ## 7. Discussion
 
@@ -314,6 +359,11 @@ What the model says so far (measured arrivals; assumed share, service times and 
   mid-day shift that spans the afternoon peak. Three cannot. A fifth buys about two more points of
   on-time share for $360 a day.
 - When the shifts start matters more than how many technicians there are.
+- The four-technician optimum has no slack: a 20% rise in demand puts it below target. Five
+  technicians with staggered starts (06, 08, 12, 14, 22) and one Jet-A truck cost about $110 a day
+  more, are cheaper and at least as good as the baseline, and hold up across most scenarios. If we had
+  to recommend one schedule today, it would be that one.
+- Event days need a separate staffing plan.
 - The second Jet-A truck is hard to justify at under 10% utilisation.
 - The dispatch rule is a free lever: at four technicians, serving departure requests in the order
   they come in beats the deadline rule with a short arrival slack by 1.6 points.
