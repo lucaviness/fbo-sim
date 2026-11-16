@@ -1,0 +1,44 @@
+# Project rules for AI assistants (Claude Code, Cursor) and for us
+
+INDENG 174 course project: simulation of FBO line service at Oakland North Field. Luca Caviness and
+Patrick Yeh. We present and defend every design decision ourselves, so clarity and correctness
+matter more than sophistication. Explain choices in plain language.
+
+## Deadlines (11:00 PM PT)
+- Draft report: Mon Nov 30, 2026. In-class presentation: Nov 30 / Dec 2.
+- Final report, code with run instructions, 10-minute video: Wed Dec 16, 2026.
+
+## Hard rules
+1. **Course methods are hand-written.** Thinning for the NHPP, inversion and acceptance-rejection
+   for variates, event-list DES. No SimPy, no library NHPP generator, no library distribution
+   samplers (only `rng.random()` as the uniform source). SciPy is fine for tests, CIs and the
+   shift-cover integer program.
+2. **Every parameter lives in `config.yaml`** with a value, units and a source tag:
+   DATA (with source), PUBLISHED (with citation) or ASSUMPTION. Never invent a value silently. A new
+   or changed parameter goes in its own commit with an entry in `DECISIONS.md`.
+3. **Domain facts not to override without asking us:** two work streams (random arrivals needing
+   10-15 min parking; scheduled departures with deadlines); fueling needs one tech AND one truck of
+   the right fuel type; headline metric is the share of departures with all jobs done by departure
+   time, arrival wait is secondary; arrivals do not abandon; techs work fixed 8-hour shifts.
+4. **Validation before experiments.** `python -m pytest -q` must pass before any experiment result
+   is trusted or committed.
+5. **Every number in the report is regenerable.** Change code or config -> rerun the affected
+   experiment scripts -> rerun `python -m scripts.make_report_tables` -> update the report from
+   `results/`. Do not hand-edit files in `results/`. Fixed seeds only (see README).
+6. **Common random numbers** when comparing schedules; report chosen schedules on the hold-out
+   replications (100000+), not the search replications.
+7. **`[TEAM: ...]` sections in the report are ours.** Do not write a realism check, challenges,
+   personal takeaways or the class-fit section for us, and do not fabricate them.
+8. **Log decisions.** Any modeling choice with a real alternative gets a `DECISIONS.md` entry:
+   decision, alternatives, why.
+9. If something in the spec or the code is wrong or infeasible, say so; do not work around it quietly.
+
+## Working together
+- Work on a branch, open a pull request, the other person reads it before merging.
+- To-do list: GitHub Issues on this repo.
+- Run everything from the repo root with `.venv/bin/python -m ...` (see README).
+
+## Current state
+- All inputs are ASSUMPTIONS; results are provisional until real data and a team review of the
+  parameter table.
+- Open decisions are listed in the GitHub issues and flagged in `DECISIONS.md` (D-06, D-14, D-15).
