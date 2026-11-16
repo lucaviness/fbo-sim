@@ -1,5 +1,5 @@
 # Every parameter: value, units, source.  source in {DATA, PUBLISHED, ASSUMPTION}.
-# Until OpenSky data arrives everything is ASSUMPTION (see DECISIONS.md D-01).
+# Arrival volume, hourly shape, class mix and daily variation are DATA (OpenSky); the rest is ASSUMPTION.
 run:
   n_reps:        {value: 200,  units: "replications (days)", source: ASSUMPTION}
   master_seed:   {value: 174,  units: integer seed,         source: ASSUMPTION}
@@ -8,23 +8,23 @@ run:
 
 demand:
   fbo_share:             {value: 0.5, units: "fraction of North Field itinerant traffic", source: ASSUMPTION}
-  field_arrivals_weekday: {value: 80,  units: "aircraft arrivals per day (whole North Field)", source: ASSUMPTION}
-  field_arrivals_weekend: {value: 60,  units: "aircraft arrivals per day (whole North Field)", source: ASSUMPTION}
+  field_arrivals_weekday: {value: 58.8, units: "aircraft arrivals per day (whole North Field; ADS-B lower bound)", source: "DATA: OpenSky REST API, KOAK GA/business arrivals 1 May-31 Oct 2026 (results/data_profile.json; DECISIONS D-24..D-26)"}
+  field_arrivals_weekend: {value: 56.2, units: "aircraft arrivals per day (whole North Field; ADS-B lower bound)", source: "DATA: OpenSky REST API, KOAK GA/business arrivals 1 May-31 Oct 2026 (results/data_profile.json; DECISIONS D-24..D-26)"}
   demand_mult:           {value: 1.0, units: "multiplier on all rates (sensitivity)", source: ASSUMPTION}
   hourly_shape:
-    value: [0.2,0.2,0.2,0.2,0.2,0.2, 0.6,0.8,1.0,1.2, 1.3,1.3,1.3,1.3,1.3,1.3,1.3,1.3, 0.8,0.8,0.8,0.8, 0.3,0.3]
-    units: relative weight by hour of day 0..23 (normalised to sum 1 in code)
-    source: ASSUMPTION
+    value: [0.0059, 0.0044, 0.0015, 0.0012, 0.0015, 0.0036, 0.0055, 0.0183, 0.0381, 0.0515, 0.0615, 0.0786, 0.0756, 0.0871, 0.089, 0.083, 0.0884, 0.0778, 0.066, 0.0571, 0.0433, 0.0281, 0.0202, 0.0126]
+    units: "share of weekday arrivals by local hour of day 0..23 (normalised to sum 1 in code)"
+    source: "DATA: OpenSky REST API, KOAK GA/business arrivals 1 May-31 Oct 2026 (results/data_profile.json; DECISIONS D-24..D-26)"
   dep_ratio:             {value: 1.0, units: "departures per FBO arrival per day", source: ASSUMPTION}
   dep_shift_hours:       {value: 2,   units: "hours the departure profile is shifted earlier than arrivals", source: ASSUMPTION}
   class_names:           {value: [piston, turboprop, light_mid_jet, large_jet], units: "label", source: ASSUMPTION}
-  class_probs:           {value: [0.30, 0.15, 0.35, 0.20], units: "probability", source: ASSUMPTION}
+  class_probs: {value: [0.418, 0.081, 0.328, 0.173], units: "probability", source: "DATA: OpenSky REST API, KOAK GA/business arrivals 1 May-31 Oct 2026 (results/data_profile.json; DECISIONS D-24..D-26)"}
   fuel_type:             {value: [100LL, JetA, JetA, JetA], units: "label per class", source: ASSUMPTION}
   p_fuel_on_arrival:     {value: [0.35, 0.50, 0.40, 0.50], units: "probability per class", source: ASSUMPTION}
   dep_jobset_probs:      {value: [0.70, 0.20, 0.10], units: "probability of [fuel only, tow only, fuel+tow]", source: ASSUMPTION}
   lead_min:              {value: 30,  units: "minutes (minimum request lead time)", source: ASSUMPTION}
   lead_mean_excess:      {value: 90,  units: "minutes (mean of exponential added to lead_min)", source: ASSUMPTION}
-  daily_cv:              {value: 0.0, units: "coefficient of variation of a random daily rate multiplier (0 = plain Poisson; >0 = doubly stochastic extension)", source: ASSUMPTION}
+  daily_cv: {value: 0.1, units: "coefficient of variation of a random daily rate multiplier (0 = plain Poisson; >0 = doubly stochastic extension)", source: "DATA: OpenSky REST API, KOAK GA/business arrivals 1 May-31 Oct 2026 (results/data_profile.json; DECISIONS D-24..D-26)"}
   lead_max:              {value: 480, units: "minutes (lead time truncated here)", source: ASSUMPTION}
 
 service:
@@ -67,4 +67,5 @@ scenarios:
   event_day_class_probs: {value: [0.10, 0.10, 0.40, 0.40], units: "class mix on an event day (jet-heavy)", source: ASSUMPTION}
   slow_fuel_pump_jeta:   {value: 50, units: "gallons per minute; Jet-A pump rate in the longer-jet-fueling scenario", source: ASSUMPTION}
   slow_fuel_setup:       {value: [5, 16, 16, 16], units: "minutes per class; setup in the longer-jet-fueling scenario", source: ASSUMPTION}
+  jsx_arrivals_per_day:  {value: 7.2, units: "JSX arrivals per day at KOAK (1,317 in 184 days), used in the JSX-handled-by-us scenario", source: "DATA: OpenSky REST API, KOAK arrivals 1 May-31 Oct 2026"}
   overdispersed_cv:      {value: 0.3, units: "daily_cv used in the overdispersed-demand scenario", source: ASSUMPTION}
