@@ -1,0 +1,3 @@
+base (weekday): re-optimised in 20 s -> 06:00x2 12:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
+demand -20%: re-optimised in 19 s -> 06:00x1 10:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
+demand +20%: re-optimised in 142 s -> 06:00x2 09:00x1 14:00x2 22:00x1 {'100LL': 1, 'JetA': 1}

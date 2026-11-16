@@ -1,0 +1,103 @@
+"""Generate one replication's demand (jobs with pre-drawn durations) -- independent of staffing.
+
+Common random numbers: every random quantity is drawn here from per-purpose streams seeded by
+(master_seed, replication). Two staffing schedules simulated on the same replication therefore see
+exactly the same aircraft, gallons, service times and lead times.
+
+Window: [-warmup, 1440]. Rates repeat the daily profile for the warm-up part.
+"""
+import numpy as np
+
+from . import variates as V
+from .arrivals import hourly_rate_fn, thin_nhpp
+from .simulator import Job
+
+DAY = 1440.0
+
+
+def hourly_counts(cfg, weekend=False, shift_hours=0):
+    """Expected FBO events per hour (24 values) for arrivals (shift 0) or departures (shift>0)."""
+    d = cfg.demand
+    field = d.field_arrivals_weekend if weekend else d.field_arrivals_weekday
+    daily = field * d.fbo_share * d.demand_mult
+    shape = np.asarray(d.hourly_shape, dtype=float)
+    shape = shape / shape.sum()
+    if shift_hours:
+        shape = np.roll(shape, -int(shift_hours))      # departures peak earlier
+        daily *= d.dep_ratio
+    return daily * shape
+
+
+def rep_streams(master_seed, rep):
+    ss = np.random.SeedSequence([master_seed, rep])
+    names = ["arr_t", "dep_t", "arr_attr", "dep_attr", "day"]
+    return dict(zip(names, (np.random.default_rng(s) for s in ss.spawn(len(names)))))
+
+
+def gallons(cfg, rng, c):
+    s = cfg.service
+    return V.truncated_gamma_ar(rng, s.gallons_shape[c], s.gallons_scale[c], s.gallons_lo[c], s.gallons_hi[c])
+
+
+def fuel_time(cfg, c, gal):
+    s, d = cfg.service, cfg.demand
+    return s.fuel_setup_min[c] + gal / s.pump_rate[d.fuel_type[c]]
+
+
+def daily_multiplier(cfg, rng):
+    """Doubly stochastic extension: today's rates are multiplied by a random factor with mean ~1 and
+    coefficient of variation daily_cv (Gamma(k, 1/k) with k = 1/cv^2, truncated to [0.2, 3], drawn
+    by our own acceptance-rejection generator). cv = 0 switches it off."""
+    cv = cfg.demand.daily_cv
+    if cv <= 0:
+        return 1.0
+    k = 1.0 / cv ** 2
+    return V.truncated_gamma_ar(rng, k, 1.0 / k, 0.2, 3.0)
+
+
+def generate_demand(cfg, rep, weekend=False):
+    """Return (jobs, info) with info = {n_arr, n_dep} (counts over the whole window incl. warm-up)."""
+    rs = rep_streams(cfg.run.master_seed, rep)
+    W = float(cfg.run.warmup_min)
+    d, s = cfg.demand, cfg.service
+    jobs, nid = [], [0]
+
+    def new(*a, **k):
+        j = Job(nid[0], *a, **k)
+        nid[0] += 1
+        jobs.append(j)
+        return j
+
+    mult = daily_multiplier(cfg, rs["day"])            # 1.0 unless daily_cv > 0
+    dm = s.duration_mult
+    # ---- arrivals: NHPP by thinning, each needs parking; some then request fuel
+    f, lmax = hourly_rate_fn(hourly_counts(cfg, weekend) * mult)
+    t_arr = thin_nhpp(f, lmax, -W, DAY, rs["arr_t"])
+    ra = rs["arr_attr"]
+    tgt = s.arrival_target_wait
+    for i, t in enumerate(t_arr):
+        c = V.discrete_inv(ra, d.class_probs)
+        park = dm * V.uniform_inv(ra, s.park_min, s.park_max)
+        wants = ra.random() < d.p_fuel_on_arrival[c]
+        fj = None
+        if wants:
+            g = gallons(cfg, ra, c)
+            fj = new("fuel", "arr", ("a", i), None, dm * fuel_time(cfg, c, g), ftype=d.fuel_type[c],
+                     prio_deadline=t + tgt)  # release set when parking ends; priority keeps the arrival-time clock (D-07)
+        new("park", "arr", ("a", i), t, park, prio_deadline=t + tgt, follow=fj)
+
+    # ---- scheduled departures: NHPP by thinning on departure profile; jobs released lead before
+    fd, lmaxd = hourly_rate_fn(hourly_counts(cfg, weekend, d.dep_shift_hours) * mult)
+    t_dep = thin_nhpp(fd, lmaxd, -W, DAY, rs["dep_t"])
+    rd = rs["dep_attr"]
+    for i, D in enumerate(t_dep):
+        c = V.discrete_inv(rd, d.class_probs)
+        js = V.discrete_inv(rd, d.dep_jobset_probs)        # 0 fuel, 1 tow, 2 both
+        lead = d.lead_min + V.truncated_exponential_inv(rd, d.lead_mean_excess, d.lead_max - d.lead_min)
+        rel = max(D - lead, -W)
+        if js in (0, 2):
+            g = gallons(cfg, rd, c)
+            new("fuel", "dep", ("d", i), rel, dm * fuel_time(cfg, c, g), ftype=d.fuel_type[c], deadline=D)
+        if js in (1, 2):
+            new("tow", "dep", ("d", i), rel, dm * V.uniform_inv(rd, s.tow_min, s.tow_max), deadline=D)
+    return jobs, {"n_arr": len(t_arr), "n_dep": len(t_dep)}

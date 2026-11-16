@@ -1,0 +1,70 @@
+# Every parameter: value, units, source.  source in {DATA, PUBLISHED, ASSUMPTION}.
+# Until OpenSky data arrives everything is ASSUMPTION (see DECISIONS.md D-01).
+run:
+  n_reps:        {value: 200,  units: "replications (days)", source: ASSUMPTION}
+  master_seed:   {value: 174,  units: integer seed,         source: ASSUMPTION}
+  warmup_min:    {value: 240,  units: minutes,              source: ASSUMPTION}
+  drain_hours:   {value: 24,   units: "hours after day end that unfinished jobs may still run", source: ASSUMPTION}
+
+demand:
+  fbo_share:             {value: 0.5, units: "fraction of North Field itinerant traffic", source: ASSUMPTION}
+  field_arrivals_weekday: {value: 80,  units: "aircraft arrivals per day (whole North Field)", source: ASSUMPTION}
+  field_arrivals_weekend: {value: 60,  units: "aircraft arrivals per day (whole North Field)", source: ASSUMPTION}
+  demand_mult:           {value: 1.0, units: "multiplier on all rates (sensitivity)", source: ASSUMPTION}
+  hourly_shape:
+    value: [0.2,0.2,0.2,0.2,0.2,0.2, 0.6,0.8,1.0,1.2, 1.3,1.3,1.3,1.3,1.3,1.3,1.3,1.3, 0.8,0.8,0.8,0.8, 0.3,0.3]
+    units: relative weight by hour of day 0..23 (normalised to sum 1 in code)
+    source: ASSUMPTION
+  dep_ratio:             {value: 1.0, units: "departures per FBO arrival per day", source: ASSUMPTION}
+  dep_shift_hours:       {value: 2,   units: "hours the departure profile is shifted earlier than arrivals", source: ASSUMPTION}
+  class_names:           {value: [piston, turboprop, light_mid_jet, large_jet], units: "label", source: ASSUMPTION}
+  class_probs:           {value: [0.30, 0.15, 0.35, 0.20], units: "probability", source: ASSUMPTION}
+  fuel_type:             {value: [100LL, JetA, JetA, JetA], units: "label per class", source: ASSUMPTION}
+  p_fuel_on_arrival:     {value: [0.35, 0.50, 0.40, 0.50], units: "probability per class", source: ASSUMPTION}
+  dep_jobset_probs:      {value: [0.70, 0.20, 0.10], units: "probability of [fuel only, tow only, fuel+tow]", source: ASSUMPTION}
+  lead_min:              {value: 30,  units: "minutes (minimum request lead time)", source: ASSUMPTION}
+  lead_mean_excess:      {value: 90,  units: "minutes (mean of exponential added to lead_min)", source: ASSUMPTION}
+  daily_cv:              {value: 0.0, units: "coefficient of variation of a random daily rate multiplier (0 = plain Poisson; >0 = doubly stochastic extension)", source: ASSUMPTION}
+  lead_max:              {value: 480, units: "minutes (lead time truncated here)", source: ASSUMPTION}
+
+service:
+  park_min:        {value: 10, units: "minutes", source: ASSUMPTION}
+  park_max:        {value: 15, units: "minutes (Uniform(park_min, park_max))", source: ASSUMPTION}
+  tow_min:         {value: 8,  units: "minutes", source: ASSUMPTION}
+  tow_max:         {value: 15, units: "minutes (Uniform, 1 tech)", source: ASSUMPTION}
+  gallons_shape:   {value: [2, 2, 2, 2], units: "gamma shape per class", source: ASSUMPTION}
+  gallons_scale:   {value: [12, 75, 175, 500], units: "gallons (gamma scale) per class", source: ASSUMPTION}
+  gallons_lo:      {value: [5, 30, 100, 300],  units: "gallons truncation lower bound", source: ASSUMPTION}
+  gallons_hi:      {value: [60, 350, 900, 2200], units: "gallons truncation upper bound", source: ASSUMPTION}
+  fuel_setup_min:  {value: [5, 8, 8, 8], units: "minutes per class (hookup, grounding, paperwork)", source: ASSUMPTION}
+  pump_rate:       {value: {100LL: 30, JetA: 100}, units: "gallons per minute", source: ASSUMPTION}
+  duration_mult:   {value: 1.0, units: "multiplier on every job duration (what-if knob for Experiment 2b only)", source: ASSUMPTION}
+  arrival_target_wait: {value: 15, units: "minutes; EDF treats an arrival as having deadline = release + this", source: ASSUMPTION}
+
+resources:
+  trucks:          {value: {100LL: 1, JetA: 2}, units: "count", source: ASSUMPTION}
+
+costs:
+  labor_per_tech_hour: {value: 45,  units: "USD per tech-hour (loaded)", source: ASSUMPTION}
+  late_departure:      {value: 200, units: "USD per late departure", source: ASSUMPTION}
+  arrival_wait_per_min: {value: 1,   units: "USD per arrival-minute waiting to be parked", source: ASSUMPTION}
+  truck_per_day:       {value: {100LL: 100, JetA: 150}, units: "USD per truck per day (lease + maintenance + insurance)", source: ASSUMPTION}
+  target_on_time:      {value: 0.95, units: "fraction of departures on time", source: ASSUMPTION}
+
+shifts:
+  shift_hours:     {value: 8, units: "hours", source: ASSUMPTION}
+  start_hours:     {value: [4,5,6,7,8,9,10,11,12,13,14,15,16,22], units: "hour of day a shift may start", source: ASSUMPTION}
+  min_staff:       {value: 1, units: "minimum techs on shift in every hour (FBO is open 24 h)", source: ASSUMPTION}
+  baseline_starts: {value: {6: 2, 14: 2, 22: 1}, units: "techs starting at each hour: plausible current schedule (day / swing / night)", source: ASSUMPTION}
+  tech_cap:        {value: 12, units: "max total techs scheduled per day", source: ASSUMPTION}
+
+sipp:
+  wait_threshold_min: {value: 15,   units: "minutes; SIPP staffs each hour so that P(wait > threshold) <= max_prob", source: ASSUMPTION}
+  max_prob:           {value: 0.05, units: "probability", source: ASSUMPTION}
+
+scenarios:
+  event_day_mult:        {value: 1.6, units: "demand multiplier on a busy event day", source: ASSUMPTION}
+  event_day_class_probs: {value: [0.10, 0.10, 0.40, 0.40], units: "class mix on an event day (jet-heavy)", source: ASSUMPTION}
+  slow_fuel_pump_jeta:   {value: 50, units: "gallons per minute; Jet-A pump rate in the longer-jet-fueling scenario", source: ASSUMPTION}
+  slow_fuel_setup:       {value: [5, 16, 16, 16], units: "minutes per class; setup in the longer-jet-fueling scenario", source: ASSUMPTION}
+  overdispersed_cv:      {value: 0.3, units: "daily_cv used in the overdispersed-demand scenario", source: ASSUMPTION}

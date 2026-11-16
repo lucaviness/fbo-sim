@@ -1,0 +1,7 @@
+comparison,metric,mean_diff,half_width
+edf_fcfs - fcfs,on_time,-0.013212502823475745,0.0046146748652248475
+edf_fcfs - fcfs,mean_wait,-0.8260529799641205,0.23276094002816322
+edf_fcfs - fcfs,total_cost,69.62082876878858,32.15558032533414
+edf_fcfs - arrivals_first,on_time,0.0012503023915501044,0.0008933364652069588
+edf_fcfs - arrivals_first,mean_wait,0.11626660750674155,0.0550702783188646
+edf_fcfs - arrivals_first,total_cost,-4.376463303896171,5.573897328788481
