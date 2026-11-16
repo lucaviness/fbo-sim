@@ -15,8 +15,12 @@ demand:
     value: [0.0059, 0.0044, 0.0015, 0.0012, 0.0015, 0.0036, 0.0055, 0.0183, 0.0381, 0.0515, 0.0615, 0.0786, 0.0756, 0.0871, 0.089, 0.083, 0.0884, 0.0778, 0.066, 0.0571, 0.0433, 0.0281, 0.0202, 0.0126]
     units: "share of weekday arrivals by local hour of day 0..23 (normalised to sum 1 in code)"
     source: "DATA: OpenSky REST API, KOAK GA/business arrivals 1 May-31 Oct 2026 (results/data_profile.json; DECISIONS D-24..D-26)"
-  dep_ratio:             {value: 1.0, units: "departures per FBO arrival per day", source: ASSUMPTION}
-  dep_shift_hours:       {value: 2,   units: "hours the departure profile is shifted earlier than arrivals", source: ASSUMPTION}
+  field_departures_weekday: {value: 58.5, units: "aircraft departures per day (whole North Field; ADS-B lower bound)", source: "DATA: OpenSky Trino flights_data4, KOAK GA/business departures 1 May-31 Oct 2026 (results/departure_profile.json; DECISIONS D-30)"}
+  field_departures_weekend: {value: 52.9, units: "aircraft departures per day (whole North Field; ADS-B lower bound)", source: "DATA: OpenSky Trino flights_data4, KOAK GA/business departures 1 May-31 Oct 2026 (results/departure_profile.json; DECISIONS D-30)"}
+  dep_hourly_shape:
+    value: [0.0043, 0.0032, 0.0018, 0.0012, 0.0018, 0.0076, 0.0211, 0.0356, 0.0547, 0.0685, 0.0832, 0.0821, 0.0864, 0.0788, 0.0817, 0.0792, 0.0714, 0.0709, 0.061, 0.0417, 0.0238, 0.0223, 0.0109, 0.0067]
+    units: "share of weekday departures by local hour of day 0..23 (normalised to sum 1 in code)"
+    source: "DATA: OpenSky Trino flights_data4, KOAK GA/business departures 1 May-31 Oct 2026 (results/departure_profile.json; DECISIONS D-30)"
   class_names:           {value: [piston, turboprop, light_mid_jet, large_jet], units: "label", source: ASSUMPTION}
   class_probs: {value: [0.418, 0.081, 0.328, 0.173], units: "probability", source: "DATA: OpenSky REST API, KOAK GA/business arrivals 1 May-31 Oct 2026 (results/data_profile.json; DECISIONS D-24..D-26)"}
   fuel_type:             {value: [100LL, JetA, JetA, JetA], units: "label per class", source: ASSUMPTION}

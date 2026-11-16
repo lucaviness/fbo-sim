@@ -15,17 +15,17 @@ from .simulator import Job
 DAY = 1440.0
 
 
-def hourly_counts(cfg, weekend=False, shift_hours=0):
-    """Expected FBO events per hour (24 values) for arrivals (shift 0) or departures (shift>0)."""
+def hourly_counts(cfg, weekend=False, departures=False):
+    """Expected FBO events per hour (24 values): arrivals, or scheduled departures. Each stream has
+    its own daily volume and hourly shape from the data; both are scaled by the FBO share."""
     d = cfg.demand
-    field = d.field_arrivals_weekend if weekend else d.field_arrivals_weekday
-    daily = field * d.fbo_share * d.demand_mult
-    shape = np.asarray(d.hourly_shape, dtype=float)
-    shape = shape / shape.sum()
-    if shift_hours:
-        shape = np.roll(shape, -int(shift_hours))      # departures peak earlier
-        daily *= d.dep_ratio
-    return daily * shape
+    if departures:
+        field = d.field_departures_weekend if weekend else d.field_departures_weekday
+        shape = np.asarray(d.dep_hourly_shape, dtype=float)
+    else:
+        field = d.field_arrivals_weekend if weekend else d.field_arrivals_weekday
+        shape = np.asarray(d.hourly_shape, dtype=float)
+    return field * d.fbo_share * d.demand_mult * shape / shape.sum()
 
 
 def rep_streams(master_seed, rep):
@@ -86,8 +86,8 @@ def generate_demand(cfg, rep, weekend=False):
                      prio_deadline=t + tgt)  # release set when parking ends; priority keeps the arrival-time clock (D-07)
         new("park", "arr", ("a", i), t, park, prio_deadline=t + tgt, follow=fj)
 
-    # ---- scheduled departures: NHPP by thinning on departure profile; jobs released lead before
-    fd, lmaxd = hourly_rate_fn(hourly_counts(cfg, weekend, d.dep_shift_hours) * mult)
+    # ---- scheduled departures: NHPP by thinning on the departure profile; jobs released one lead time before
+    fd, lmaxd = hourly_rate_fn(hourly_counts(cfg, weekend, departures=True) * mult)
     t_dep = thin_nhpp(fd, lmaxd, -W, DAY, rs["dep_t"])
     rd = rs["dep_attr"]
     for i, D in enumerate(t_dep):
