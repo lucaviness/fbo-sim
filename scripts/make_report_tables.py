@@ -1,4 +1,4 @@
-"""Turn the results CSVs into the markdown tables used in report/draft_report.md.
+"""Turn the results CSVs into the markdown tables used in report/final_report.md.
 Run after the experiments:  .venv/bin/python -m scripts.make_report_tables
 Writes results/report_tables.md (paste/refresh the tables in the report from this file)."""
 import os

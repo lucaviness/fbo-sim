@@ -1,6 +1,16 @@
 # Staffing the Ramp: A Simulation of FBO Line Service at Oakland North Field
 
-**INDENG 174 course project, draft report.** Luca Caviness and Patrick Yeh.
+**INDENG 174 course project, final report.** Luca Caviness and Patrick Yeh. December 2026.
+
+<!-- Editing notes (delete before submitting):
+  - [TEAM: ...] markers are sections we write ourselves (project rule 7, GitHub issue #4).
+  - Every number comes from results/. If code or config changes, rerun the experiments and
+    `python -m scripts.make_report_tables`, then update the tables here.
+  - Figures are referenced by path in results/ and not yet embedded.
+-->
+
+[TEAM: Abstract / executive summary, 4-6 sentences: the question, the method, the recommended
+schedule, and the main caveat.]
 
 ## 1. Problem and motivation
 
@@ -398,28 +408,39 @@ arrivals, which of them need service is assumed, and trucks never refill. Finall
 exact only for the sampled days, and the best four-technician schedule clears the target by less than
 two points.
 
-[To add takeaways...]
+[TEAM: Realism check. Do the baseline outputs (utilisation, waits, late departures) look like what
+we see on the ramp at North Field? Which assumptions do we trust least?]
 
-## 8. Further work
+## 8. Limitations and further work
 
-The plan through the final report, due December 16:
-
-- **FBO data.** Ask the FBO for actual volumes, market share, staffing and service times, then
-  replace the corresponding assumptions and the assumed baseline schedule.
-- **Remaining assumptions.** Review the rest of `config.yaml`, in particular service times, wages,
-  the late-departure penalty and truck cost, and find out who fuels JSX.
-- **Dispatch parameter.** Settle the arrival slack and rerun Experiments 2 to 4 with it.
-- **Input uncertainty.** Bootstrap the days in the arrival data, rebuild λ(t), rerun, and compare
-  confidence-interval widths with and without input uncertainty.
-- **More history.** Pull earlier years from OpenSky to firm up the hourly profile and the
+- **FBO data.** Actual volumes, market share, staffing, service times and costs from an FBO would
+  replace the remaining assumptions, including the assumed baseline schedule.
+- **Input uncertainty.** Bootstrapping the days in the arrival data, rebuilding λ(t) and rerunning
+  would show how much the confidence intervals widen once uncertainty in the inputs is included.
+- **More history.** Earlier years of OpenSky data would firm up the hourly profile and the
   overdispersion estimate.
-- **Extensions, time permitting.** Link departures to arrivals through a stay-time distribution, add
-  finite truck capacity with refill trips, and model lost business when waits are long.
-- **Travel time on the ramp.** Add driving time between the FBO and where each aircraft is parked,
-  since some club aircraft sit across a runway from the fuel trucks.
-- **Final deliverables.** Final report, 10-minute video and a cleaned repository.
+- **Linked departures.** Generating departures from arrivals through a stay-time distribution would
+  capture based and visiting aircraft more faithfully.
+- **Truck capacity.** Finite truck capacity with refill trips to the fuel farm.
+- **Lost business.** Customers who leave or buy fuel elsewhere when waits are long.
+- **Travel time on the ramp.** Driving time between the FBO and each aircraft's parking spot, since
+  some club aircraft sit across a runway from the fuel trucks (Section 1).
+- **Robust schedule search.** A formal search that minimises worst-case or average cost across the
+  scenarios, instead of the one fixed candidate tested in Section 6.4.
+
+## 9. Reflection
+
+[TEAM: Challenges. What was hard (data access, filtering, the dispatch-rule surprise, ...) and how
+we handled it.]
+
+[TEAM: Takeaways. What we learned about the problem and about simulation.]
+
+[TEAM: How the project fits the class. Which lecture methods we used and where (thinning, inversion,
+acceptance-rejection, DES, output analysis, CRN), with lecture references.]
 
 ## AI-use disclosure
+
+[TEAM: review and finalise this disclosure.]
 
 We built this project in collaboration with Claude (Anthropic), used through Claude Code. We set the
 problem, the model specification, the required methods and the domain judgments, such as which

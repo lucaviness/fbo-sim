@@ -28,7 +28,7 @@ Developed on Python 3.14, macOS. Run everything from the repo root.
 | `.venv/bin/python -m scripts.exp4b_robust` | Three fixed schedules (baseline, exp3 optimum, staggered five) across all exp4 scenarios | ~5 s |
 
 Run exp3 before exp4 (exp4 reads `results/exp3_best.json`). Every script writes CSVs and PNGs to
-`results/`; every number in `report/draft_report.md` comes from those files.
+`results/`; every number in `report/final_report.md` comes from those files.
 
 ## Seeds and reproducibility
 - `run.master_seed` = 174 in `config.yaml`. Replication `r` uses `numpy.random.SeedSequence([174, r])`,
@@ -56,7 +56,7 @@ src/flight_data.py     arrivals table -> lambda(t), class mix (for real data)
 tests/                 validation suite
 scripts/               one script per experiment + data scripts
 results/               generated CSVs and figures
-report/draft_report.md draft report
+report/final_report.md final report (report/submitted/ = draft as submitted Nov 30)
 DECISIONS.md           modeling decisions, alternatives, reasons
 ```
 

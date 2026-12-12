@@ -5,8 +5,10 @@ Patrick Yeh. We present and defend every design decision ourselves, so clarity a
 matter more than sophistication. Explain choices in plain language.
 
 ## Deadlines (11:00 PM PT)
-- Draft report: Mon Nov 30, 2026. In-class presentation: Nov 30 / Dec 2.
-- Final report, code with run instructions, 10-minute video: Wed Dec 16, 2026.
+- Draft report (Nov 30) and in-class presentation: done and submitted. The submitted draft is
+  archived in `report/submitted/`; do not edit it.
+- Final report (`report/final_report.md`), code with run instructions, 10-minute video:
+  Wed Dec 16, 2026.
 
 ## Hard rules
 1. **Course methods are hand-written.** Thinning for the NHPP, inversion and acceptance-rejection
