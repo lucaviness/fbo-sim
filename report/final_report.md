@@ -1,16 +1,32 @@
-# Staffing the Ramp: A Simulation of FBO Line Service at Oakland North Field
-
-**INDENG 174 course project, final report.** Luca Caviness and Patrick Yeh. December 2026.
-
 <!-- Editing notes (delete before submitting):
-  - [TEAM: ...] markers are sections we write ourselves (project rule 7, GitHub issue #4).
+  - Layout: title page and executive summary are fenced divs (::: {.titlepage}, ::: {.summary});
+    key findings use ::: {.finding}; TEAM markers are highlighted yellow in the PDF.
   - Every number comes from results/. If code or config changes, rerun the experiments and
-    `python -m scripts.make_report_tables`, then update the tables here.
-  - Figures are referenced by path in results/ and not yet embedded.
+    `python -m scripts.make_report_tables`, then update the text here.
+  - Build the PDF: sh report/build.sh  ->  report/Staffing_the_Ramp_final.pdf
 -->
 
-[TEAM: Abstract / executive summary, 4-6 sentences: the question, the method, the recommended
-schedule, and the main caveat.]
+::: {.titlepage}
+[INDENG 174 · Simulation for Enterprise-Scale Systems · Final report]{.kicker}
+
+# Staffing the Ramp
+
+[A simulation of FBO line service at Oakland North Field]{.subtitle}
+
+::: {.answer}
+[RESULT PENDING: one-sentence answer, filled in from the final experiments.]
+:::
+
+![](../results/fig_schedules.png)
+
+[Luca Caviness and Patrick Yeh · December 2026]{.authors}
+:::
+
+::: {.summary}
+## Executive summary
+
+[RESULT PENDING: drafted from the final experiments; Luca and Patrick to edit.]
+:::
 
 ## 1. Problem and motivation
 
@@ -412,8 +428,7 @@ arrivals, which of them need service is assumed, and trucks never refill. Finall
 exact only for the sampled days, and the best four-technician schedule clears the target by less than
 two points.
 
-[TEAM: Realism check. Do the baseline outputs (utilisation, waits, late departures) look like what
-we see on the ramp at North Field? Which assumptions do we trust least?]
+[\[TEAM: Realism check. Do the baseline outputs (utilisation, waits, late departures) look like what we see on the ramp at North Field? Which assumptions do we trust least?\]]{.team}
 
 ## 8. Limitations and further work
 
@@ -434,17 +449,15 @@ we see on the ramp at North Field? Which assumptions do we trust least?]
 
 ## 9. Reflection
 
-[TEAM: Challenges. What was hard (data access, filtering, the dispatch-rule surprise, ...) and how
-we handled it.]
+[\[TEAM: Challenges. What was hard (data access, filtering, the dispatch-rule surprise, ...) and how we handled it.\]]{.team}
 
-[TEAM: Takeaways. What we learned about the problem and about simulation.]
+[\[TEAM: Takeaways. What we learned about the problem and about simulation.\]]{.team}
 
-[TEAM: How the project fits the class. Which lecture methods we used and where (thinning, inversion,
-acceptance-rejection, DES, output analysis, CRN), with lecture references.]
+[\[TEAM: How the project fits the class. Which lecture methods we used and where (thinning, inversion, acceptance-rejection, DES, output analysis, CRN), with lecture references.\]]{.team}
 
 ## AI-use disclosure
 
-[TEAM: review and finalise this disclosure.]
+[\[TEAM: review and finalise this disclosure.\]]{.team}
 
 We built this project in collaboration with Claude (Anthropic), used through Claude Code. We set the
 problem, the model specification, the required methods and the domain judgments, such as which

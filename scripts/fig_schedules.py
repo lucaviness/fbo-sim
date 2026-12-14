@@ -53,7 +53,7 @@ def main():
         ax.set_title(f"{title}: {n} techs, {trucks['JetA']} Jet-A + {trucks['100LL']} 100LL truck", fontsize=9)
         ax.grid(axis="y", visible=False)
     P.hour_axis(axes[-1])
-    axes[0].text(24, nmax - 0.4, "grey = workload, tech-hours per hour", ha="right", va="bottom", fontsize=7, color=P.MUTED)
+    axes[-1].set_xlabel("Hour of day (local)   ·   blue bars: one technician's 8-hour shift   ·   grey: workload, tech-hours per hour")
     fig.tight_layout(); fig.savefig(out("fig_schedules.png")); plt.close(fig)
     print("wrote results/fig_schedules.png")
 
