@@ -249,8 +249,8 @@ Experiment 7 takes candidate schedules in order of cost and keeps the first one 
 standards in every scenario of Section 6.6 except the event day. Experiment 8 adds the FedEx feeder
 flights and repeats that search with them included.
 
-**Code and how to run it.** The code is in the submitted files (folder `fbo-sim/`), which mirror our
-GitHub repository. Its `README.md` gives the setup: Python 3.14, a virtual environment and
+**Code and how to run it.** The code is in the submitted files (folder `fbo-sim/`) and at
+`github.com/lucaviness/fbo-sim`. Its `README.md` gives the setup: Python 3.14, a virtual environment and
 `pip install -r requirements.txt`. From the `fbo-sim/` folder, `python -m pytest -q` runs the 35
 validation tests (about 30 seconds), each experiment has its own one-line command in the README, and
 `sh run_all.sh` regenerates every result, figure and table in this report from fixed seeds (about an
