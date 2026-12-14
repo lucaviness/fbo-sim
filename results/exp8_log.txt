@@ -1,0 +1,11 @@
+  candidates 0-300: 0 pass
+  candidates 300-600: 136 pass
+cheapest schedule meeting all standards with feeders: 06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1} (candidate 301)
+base (weekday)             baseline               06:00x2 14:00x2 22:00x1                        JetA 2  on time 96.6±0.8  p90 called 0.2 unann 22.9  util 42% JetA 10%  cost 2422±50
+base (weekday)             exp3 optimum           06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 JetA 1  on time 98.9±0.3  p90 called 0.1 unann 7.3  util 35% JetA 20%  cost 2483±21
+base (weekday)             robust                 06:00x2 08:00x1 11:00x1 14:00x2 22:00x1        JetA 2  on time 99.7±0.2  p90 called 0.0 unann 3.6  util 30% JetA 10%  cost 2942±10
+base (weekday)             cheapest with feeders  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 JetA 1  on time 98.9±0.3  p90 called 0.1 unann 7.3  util 35% JetA 20%  cost 2483±21
+FedEx feeders at our FBO   baseline               06:00x2 14:00x2 22:00x1                        JetA 2  on time 97.4±0.6  p90 called 0.2 unann 22.9  util 43% JetA 11%  cost 2423±50
+FedEx feeders at our FBO   exp3 optimum           06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 JetA 1  on time 99.2±0.2  p90 called 0.1 unann 7.3  util 36% JetA 22%  cost 2482±20
+FedEx feeders at our FBO   robust                 06:00x2 08:00x1 11:00x1 14:00x2 22:00x1        JetA 2  on time 99.8±0.1  p90 called 0.0 unann 3.7  util 31% JetA 11%  cost 2942±10
+FedEx feeders at our FBO   cheapest with feeders  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 JetA 1  on time 99.2±0.2  p90 called 0.1 unann 7.3  util 36% JetA 22%  cost 2482±20

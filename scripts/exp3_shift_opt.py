@@ -83,34 +83,16 @@ def main():
 
     # --- figures
     P.style()
-    fig, ax = plt.subplots(figsize=(7, 4.2))
-    xmin = 60
-    ns = sorted(df.n_techs.unique())
-    for i, n in enumerate(ns):
-        d = df[(df.n_techs == n) & (df.on_time >= xmin / 100)]
-        if d.empty:                                   # colour still follows n, slot is just unused
-            continue
-        ax.scatter(100 * d.on_time, d.total_cost, s=9, color=P.SERIES[i], alpha=0.45, linewidths=0, label=f"{n} techs")
-    ax.axvline(100 * target, color=P.MUTED, lw=1, ls="--")
-    ax.text(100 * target - 0.15, ax.get_ylim()[1], "target 95%", ha="right", va="top", fontsize=8, color=P.MUTED)
-    ax.scatter([100 * b.on_time], [b.total_cost], s=70, facecolors="none", edgecolors=P.INK, linewidths=1.5)
-    ax.annotate(f"minimum cost\n{b.schedule}", (100 * b.on_time, b.total_cost), xytext=(-40, 70),
-                textcoords="offset points", ha="center", fontsize=8, arrowprops={"arrowstyle": "-", "color": P.MUTED})
-    ax.set_xlabel("Departures on time, % (search replications)"); ax.set_ylabel("Mean total cost, USD per day")
-    ax.set_xlim(xmin, 100.5)
-    ax.set_title("Every evaluated schedule: cost vs. on-time share")
-    leg = ax.legend(loc="upper left", markerscale=2.5)
-    for h in leg.legend_handles:
-        h.set_alpha(1)
-    fig.tight_layout(); P.save(fig, out("exp3_cost_vs_ontime.png")); plt.close(fig)
+    from scripts.fig_cost_vs_ontime import main as fig_cost_vs_ontime
+    fig_cost_vs_ontime()                              # reads the CSV/JSON written above
 
     lam, s_bar = estimate_workload(cfg)
     fig, ax = plt.subplots(figsize=(7, 3.2))
-    P.step_hours(ax, staff_of(cfg, b.starts), color=P.SERIES[0], label=f"Optimised ({b.schedule})")
+    P.step_hours(ax, staff_of(cfg, b.starts), color=P.SERIES[0], label=f"Optimized ({b.schedule})")
     P.step_hours(ax, staff_of(cfg, base_starts), color=P.SERIES[1], label=f"Baseline ({label(base_starts)})", ls="--")
     P.step_hours(ax, list(lam * s_bar / 60), color=P.SERIES[2], label="Offered load (job-hours per hour)")
     ax.set_ylabel("Techs"); ax.set_ylim(0, 4.2); P.hour_axis(ax); ax.legend(loc="upper left")
-    ax.set_title("Optimised vs. baseline staffing")
+    ax.set_title("Optimized vs. baseline staffing")
     fig.tight_layout(); P.save(fig, out("exp3_staffing.png")); plt.close(fig)
 
     show = ["case", "n_techs", "jeta_trucks", "avgas_trucks", "on_time", "on_time_hw", "mean_wait", "total_cost", "total_cost_hw", "cost_minus_baseline", "cost_minus_baseline_hw", "search_cost", "search_on_time"]

@@ -31,7 +31,8 @@ def hourly_counts(cfg, weekend=False, departures=False):
 def rep_streams(master_seed, rep):
     ss = np.random.SeedSequence([master_seed, rep])
     # "arr_extra" was added later (call-ahead, quick turn); spawn keys of the first five are unchanged
-    names = ["arr_t", "dep_t", "arr_attr", "dep_attr", "day", "arr_extra", "dep_extra"]
+    # "feeder" (FedEx feeders, D-39) was appended last for the same reason
+    names = ["arr_t", "dep_t", "arr_attr", "dep_attr", "day", "arr_extra", "dep_extra", "feeder"]
     return dict(zip(names, (np.random.default_rng(s) for s in ss.spawn(len(names)))))
 
 
@@ -111,4 +112,39 @@ def generate_demand(cfg, rep, weekend=False):
             new("fuel", "dep", ("d", i), rel, dm * fuel_time(cfg, c, g) + drive, ftype=d.fuel_type[c], deadline=D, cls=c)
         if js in (1, 2):
             new("tow", "dep", ("d", i), rel, dm * V.uniform_inv(rd, s.tow_min, s.tow_max), deadline=D, cls=c)
-    return jobs, {"n_arr": len(t_arr), "n_dep": len(t_dep)}
+    n_fa = n_fd = 0
+    if d.feeder_share > 0 and not weekend:                 # FedEx feeders (D-39): weekday scenario only
+        n_fa, n_fd = add_feeders(cfg, rs["feeder"], new, W)
+    return jobs, {"n_arr": len(t_arr) + n_fa, "n_dep": len(t_dep) + n_fd}
+
+
+FEEDER_CLASS = 1   # Cessna 208 Caravan: turboprop, Jet-A
+
+
+def add_feeders(cfg, rng, new, W):
+    """FedEx feeder Caravans (D-39). They arrive empty in the evening and stay overnight at Signature.
+    By default they need no service on arrival (feeder_needs_parking; if true, each is met and parked
+    like a called-ahead aircraft). Each departure needs Jet-A, never as a quick turn: available
+    feeder_fuel_window_min before it is due (overnight for the morning wave) and due when the aircraft
+    leaves for the FedEx ramp, feeder_reposition_min before its recorded departure. Times come from
+    NHPPs on the feeder hourly profiles from the data."""
+    d, s = cfg.demand, cfg.service
+    c = FEEDER_CLASS
+    dm = s.duration_mult
+    shape = np.asarray(d.feeder_hourly_shape, dtype=float)
+    f, lmax = hourly_rate_fn(d.feeder_share * d.feeder_arrivals_weekday * shape / shape.sum())
+    t_arr = thin_nhpp(f, lmax, -W, DAY, rng)
+    for i, t in enumerate(t_arr):
+        park = dm * V.uniform_inv(rng, s.park_min, s.park_max)   # drawn either way (stream stays in step)
+        if d.feeder_needs_parking:
+            new("park", "arr", ("fa", i), max(t - d.call_ahead_walkout_min, -W), park, prio_deadline=t,
+                ready=t, announce=t - d.call_ahead_min, cls=c)
+    shape = np.asarray(d.feeder_dep_hourly_shape, dtype=float)
+    f, lmax = hourly_rate_fn(d.feeder_share * d.feeder_departures_weekday * shape / shape.sum())
+    t_dep = thin_nhpp(f, lmax, -W, DAY, rng)
+    for i, D in enumerate(t_dep):
+        g = gallons(cfg, rng, c)
+        due = D - d.feeder_reposition_min                  # leaves Signature for the FedEx ramp to load
+        new("fuel", "dep", ("fd", i), max(due - d.feeder_fuel_window_min, -W), dm * fuel_time(cfg, c, g),
+            ftype=d.fuel_type[c], deadline=due, cls=c)
+    return len(t_arr), len(t_dep)

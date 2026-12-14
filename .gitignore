@@ -5,3 +5,4 @@ __pycache__/
 .DS_Store
 data/
 report/final_report.html
+.vscode/

@@ -1,14 +1,16 @@
 # Project rules for AI assistants (Claude Code, Cursor) and for us
 
-INDENG 174 course project: simulation of FBO line service at Oakland North Field. Luca Caviness and
+INDENG 174 course project: simulation of FBO line service at Oakland Airport (OAK). Luca Caviness and
 Patrick Yeh. We present and defend every design decision ourselves, so clarity and correctness
 matter more than sophistication. Explain choices in plain language.
 
 ## Deadlines (11:00 PM PT)
 - Draft report (Nov 30) and in-class presentation: done and submitted. The submitted draft is
   archived in `report/submitted/`; do not edit it.
-- Final report (`report/final_report.md`), code with run instructions, 10-minute video:
-  Wed Dec 16, 2026.
+- Final report (`report/final_report.md` -> `report/Staffing_the_Ramp_final.pdf`), code with run
+  instructions (README), 10-minute video (slides in `slides/`, script in `report/video_script.md`):
+  Wed Dec 16, 2026. The report and code are complete as of 13 Dec; `final-report` is the branch
+  that becomes `main`.
 
 ## Hard rules
 1. **Course methods are hand-written.** Thinning for the NHPP, inversion and acceptance-rejection
@@ -32,8 +34,9 @@ matter more than sophistication. Explain choices in plain language.
    `results/`. Do not hand-edit files in `results/`. Fixed seeds only (see README).
 6. **Common random numbers** when comparing schedules; report chosen schedules on the hold-out
    replications (100000+), not the search replications.
-7. **`[TEAM: ...]` sections in the report are ours.** Do not write a realism check, challenges,
-   personal takeaways or the class-fit section for us, and do not fabricate them.
+7. **Reflection, realism check and AI disclosure are ours.** Claude wrote them in Luca's voice at his
+   request (13 Dec) and we accepted them. Do not change them without asking, and never invent
+   experiences, opinions or lecture references for us.
 8. **Log decisions.** Any modeling choice with a real alternative gets a `DECISIONS.md` entry:
    decision, alternatives, why.
 9. If something in the spec or the code is wrong or infeasible, say so; do not work around it quietly.

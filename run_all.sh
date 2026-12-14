@@ -10,9 +10,13 @@ $PY -m scripts.exp3_shift_opt     > results/exp3_log.txt
 $PY -m scripts.exp5_dispatch      > results/exp5_log.txt
 $PY -m scripts.exp6_service_price > results/exp6_log.txt
 $PY -m scripts.exp7_robust        > results/exp7_log.txt   # needs exp3 and exp6
+$PY -m scripts.exp8_feeders       > results/exp8_log.txt   # needs exp3, exp6, exp7
 $PY -m scripts.exp4_sensitivity   > results/exp4_log.txt   # needs exp3
 $PY -m scripts.fig_schedules
 $PY -m scripts.fig_service_price
+$PY -m scripts.fig_cost_vs_ontime
+$PY -m scripts.fig_hourly
+command -v ffmpeg >/dev/null && $PY -m scripts.anim_same_day   # video clip; needs ffmpeg
 $PY -m scripts.fig_diagrams
 $PY -m scripts.make_report_tables
 sh report/build.sh                     # report/Staffing_the_Ramp_final.pdf
