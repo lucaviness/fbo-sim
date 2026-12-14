@@ -5,7 +5,7 @@
   base (weekday): n=5: 565 patterns x 3 truck fleets, 0 feasible, best so far None
   base (weekday): n=6: 2995 patterns x 3 truck fleets, 217 feasible, best so far 2486.298840710691
   base (weekday): n=7: lower bound 2770 >= best 2486 -> stop (optimum proven)
-base (weekday): re-optimised in 70 s -> 06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
+base (weekday): re-optimized in 86 s -> 06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
   demand -20%: n=1: 0 patterns x 3 truck fleets, 0 feasible, best so far None
   demand -20%: n=2: 0 patterns x 3 truck fleets, 0 feasible, best so far None
   demand -20%: n=3: 1 patterns x 3 truck fleets, 0 feasible, best so far None
@@ -13,10 +13,72 @@ base (weekday): re-optimised in 70 s -> 06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 
   demand -20%: n=5: 565 patterns x 3 truck fleets, 0 feasible, best so far None
   demand -20%: n=6: 2995 patterns x 3 truck fleets, 2974 feasible, best so far 2420.281149372355
   demand -20%: n=7: lower bound 2770 >= best 2420 -> stop (optimum proven)
-demand -20%: re-optimised in 64 s -> 06:00x1 07:00x1 10:00x1 14:00x1 15:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
+demand -20%: re-optimized in 71 s -> 06:00x1 07:00x1 10:00x1 14:00x1 15:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
   demand +20%: n=1: 0 patterns x 3 truck fleets, 0 feasible, best so far None
   demand +20%: n=2: 0 patterns x 3 truck fleets, 0 feasible, best so far None
   demand +20%: n=3: 1 patterns x 3 truck fleets, 0 feasible, best so far None
   demand +20%: n=4: 64 patterns x 3 truck fleets, 0 feasible, best so far None
   demand +20%: n=5: 565 patterns x 3 truck fleets, 0 feasible, best so far None
   demand +20%: n=6: 2995 patterns x 3 truck fleets, 0 feasible, best so far None
+  demand +20%: n=7: 12063 patterns x 3 truck fleets, 4488 feasible, best so far 2822.62686411403
+  demand +20%: n=8: lower bound 3130 >= best 2823 -> stop (optimum proven)
+demand +20%: re-optimized in 402 s -> 06:00x2 09:00x1 11:00x1 14:00x2 22:00x1 {'100LL': 1, 'JetA': 1}
+  longer jet fueling: n=1: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  longer jet fueling: n=2: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  longer jet fueling: n=3: 1 patterns x 3 truck fleets, 0 feasible, best so far None
+  longer jet fueling: n=4: 64 patterns x 3 truck fleets, 0 feasible, best so far None
+  longer jet fueling: n=5: 565 patterns x 3 truck fleets, 0 feasible, best so far None
+  longer jet fueling: n=6: 2995 patterns x 3 truck fleets, 0 feasible, best so far None
+  longer jet fueling: n=7: 12063 patterns x 3 truck fleets, 1165 feasible, best so far 3087.357107445136
+  longer jet fueling: n=8: lower bound 3130 >= best 3087 -> stop (optimum proven)
+longer jet fueling: re-optimized in 355 s -> 06:00x1 07:00x1 09:00x1 11:00x1 14:00x2 22:00x1 {'100LL': 1, 'JetA': 2}
+  JSX handled by our FBO: n=1: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  JSX handled by our FBO: n=2: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  JSX handled by our FBO: n=3: 1 patterns x 3 truck fleets, 0 feasible, best so far None
+  JSX handled by our FBO: n=4: 64 patterns x 3 truck fleets, 0 feasible, best so far None
+  JSX handled by our FBO: n=5: 565 patterns x 3 truck fleets, 0 feasible, best so far None
+  JSX handled by our FBO: n=6: 2995 patterns x 3 truck fleets, 0 feasible, best so far None
+  JSX handled by our FBO: n=7: 12063 patterns x 3 truck fleets, 1013 feasible, best so far 2953.5872284604225
+  JSX handled by our FBO: n=8: lower bound 3130 >= best 2954 -> stop (optimum proven)
+JSX handled by our FBO: re-optimized in 465 s -> 06:00x1 07:00x1 09:00x1 11:00x1 14:00x2 22:00x1 {'100LL': 1, 'JetA': 1}
+  more variable days (cv 0.3): n=1: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  more variable days (cv 0.3): n=2: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  more variable days (cv 0.3): n=3: 1 patterns x 3 truck fleets, 0 feasible, best so far None
+  more variable days (cv 0.3): n=4: 64 patterns x 3 truck fleets, 0 feasible, best so far None
+  more variable days (cv 0.3): n=5: 565 patterns x 3 truck fleets, 0 feasible, best so far None
+  more variable days (cv 0.3): n=6: 2995 patterns x 3 truck fleets, 0 feasible, best so far None
+  more variable days (cv 0.3): n=7: 12063 patterns x 3 truck fleets, 6476 feasible, best so far 2833.3639379788983
+  more variable days (cv 0.3): n=8: lower bound 3130 >= best 2833 -> stop (optimum proven)
+more variable days (cv 0.3): re-optimized in 368 s -> 06:00x2 08:00x1 11:00x1 14:00x2 22:00x1 {'100LL': 1, 'JetA': 1}
+  weekend: n=1: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  weekend: n=2: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  weekend: n=3: 1 patterns x 3 truck fleets, 0 feasible, best so far None
+  weekend: n=4: 64 patterns x 3 truck fleets, 0 feasible, best so far None
+  weekend: n=5: 565 patterns x 3 truck fleets, 0 feasible, best so far None
+  weekend: n=6: 2995 patterns x 3 truck fleets, 542 feasible, best so far 2453.6702892348726
+  weekend: n=7: lower bound 2770 >= best 2454 -> stop (optimum proven)
+weekend: re-optimized in 89 s -> 06:00x1 07:00x1 11:00x1 14:00x2 22:00x1 {'100LL': 1, 'JetA': 1}
+                       scenario          case                                         schedule  jeta_trucks  avgas_trucks  on_time  on_time_hw  mean_wait  mean_wait_hw  total_cost  total_cost_hw
+0                base (weekday)      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.966       0.008      3.815         0.398    2422.430         50.084
+1                base (weekday)  exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1             1    0.989       0.003      1.098         0.179    2483.324         20.506
+2                base (weekday)  re-optimized  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1             1    0.989       0.003      1.098         0.179    2483.324         20.506
+3                   demand -20%      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.984       0.005      2.333         0.317    2289.710         27.195
+4                   demand -20%  exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1             1    0.996       0.002      0.705         0.124    2433.313          9.414
+5                   demand -20%  re-optimized  06:00x1 07:00x1 10:00x1 14:00x1 15:00x1 22:00x1            1             1    0.995       0.002      0.631         0.113    2435.277         10.226
+6                   demand +20%      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.906       0.018      8.026         1.052    2945.379        145.170
+7                   demand +20%  exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1             1    0.983       0.004      1.816         0.210    2548.166         30.636
+8                   demand +20%  re-optimized          06:00x2 09:00x1 11:00x1 14:00x2 22:00x1            1             1    0.990       0.003      0.857         0.120    2847.173         22.951
+9                busy event day      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.528       0.028     19.920         2.187    6932.577        329.809
+10               busy event day  exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1             1    0.696       0.027      3.437         0.798    5460.094        304.092
+11           longer jet fueling      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.822       0.024     10.673         1.598    3347.299        168.421
+12           longer jet fueling  exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1             1    0.880       0.016      2.132         0.337    3173.622        115.663
+13           longer jet fueling  re-optimized  06:00x1 07:00x1 09:00x1 11:00x1 14:00x2 22:00x1            2             1    0.971       0.005      1.005         0.160    3109.224         36.387
+14       JSX handled by our FBO      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.840       0.022     10.756         1.382    3495.514        193.957
+15       JSX handled by our FBO  exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1             1    0.962       0.008      2.074         0.266    2721.240         72.859
+16       JSX handled by our FBO  re-optimized  06:00x1 07:00x1 09:00x1 11:00x1 14:00x2 22:00x1            1             1    0.976       0.007      0.909         0.126    2967.616         57.769
+17  more variable days (cv 0.3)      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.928       0.018      7.359         1.821    2831.530        190.553
+18  more variable days (cv 0.3)  exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1             1    0.984       0.007      1.356         0.265    2560.066         91.218
+19  more variable days (cv 0.3)  re-optimized          06:00x2 08:00x1 11:00x1 14:00x2 22:00x1            1             1    0.991       0.004      0.663         0.148    2856.544         51.855
+20                      weekend      baseline                          06:00x2 14:00x2 22:00x1            2             1    0.972       0.007      3.305         0.399    2371.286         40.973
+21                      weekend  exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1             1    0.991       0.003      0.868         0.125    2464.165         15.075
+22                      weekend  re-optimized          06:00x1 07:00x1 11:00x1 14:00x2 22:00x1            1             1    0.991       0.003      0.795         0.111    2463.392         15.713

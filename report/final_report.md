@@ -341,6 +341,7 @@ that meet all three standards, and 453 six-technician schedules do (Figure 4).
 
 ![Every schedule and truck fleet evaluated in the search, on the 200 search days. Left: all of them; right: close-up of the red box. Each diagonal band is one headcount with one, two or three Jet-A trucks (each extra truck adds $150 a day). Within a band, labor and truck costs are fixed and only the start times differ, so cost falls as on-time share rises: each late departure adds a $200 penalty, about $60 per percentage point. Five-technician schedules reach 98% on time but none meets the piston standard; the open circles, all with six technicians, meet all three standards, and the cheapest of them is the recommended schedule.](../results/exp3_cost_vs_ontime.pdf)
 
+\FloatBarrier
 \needspace{14\baselineskip}
 The cheapest is **06:00, 07:00, 10:00, 13:00, 14:00 and 22:00, with one truck of each type**. On
 the hold-out days:
@@ -427,7 +428,21 @@ four hours, lagged SIPP in three, with smaller misses (`results/exp2b_long_servi
 
 ### 6.6 Sensitivity and a robust schedule
 
-[SENSITIVITY PENDING: filled in when Experiment 4 finishes.]
+Experiment 4 runs the baseline and the recommended schedule in each scenario and, except on the
+event day, searches again for the cheapest schedule that meets all three standards (search on 100
+days, results on 200 hold-out days; `results/exp4_sensitivity.csv`). The recommended shape holds
+where traffic falls or the day changes character: with 20% less traffic, and at weekends, the best
+schedule is still six technicians with one truck of each fuel, one start hour different from the
+recommended one, and within $2 a day of its cost. The recommended schedule itself still meets all
+three standards in those scenarios and with more variable days. Scenarios that add work push it past
+the piston standard first: with 20% more traffic one in ten pistons waits more than 12.1 minutes, and
+with JSX more than 17.2. Re-optimized, both need a seventh technician, with two of them starting
+at 14:00 ($2,847 and $2,968 a day). Slower jet fueling is the only scenario that also needs a second
+Jet-A truck: the recommended schedule falls to 88% on time, and the re-optimized one costs $3,109. The
+event day is different in kind. The recommended schedule gets only 70% of departures out on time
+there, and Table 6 shows that even the seven-technician robust schedule leaves one in ten pistons
+waiting more than 26 minutes. We did not search for an event-day schedule (D-40): an FBO expecting
+such a day should bring in extra staff for it rather than plan the whole year around it.
 
 Experiment 7 searched for the cheapest schedule that meets all three standards in every scenario
 except the event day. It is **seven technicians (06 ×2, 08, 11, 14 ×2, 22) with two Jet-A trucks**,
