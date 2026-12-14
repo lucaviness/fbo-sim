@@ -14,7 +14,20 @@ def expected_gallons(cfg, c, n=20001):
     return float(np.trapezoid(x * f, x) / np.trapezoid(f, x))
 
 
+_RATES = {}
+
+
 def wait_cost_rates(cfg):
+    """Cached version of _wait_cost_rates (it depends only on a few config values)."""
+    d, c, s = cfg.demand, cfg.costs, cfg.service
+    key = (tuple(d.class_probs), tuple(d.fuel_type), tuple(sorted(c.fuel_margin.items())), c.arrival_wait_per_min,
+           tuple(s.gallons_shape), tuple(s.gallons_scale), tuple(s.gallons_lo), tuple(s.gallons_hi))
+    if key not in _RATES:
+        _RATES[key] = _wait_cost_rates(cfg)
+    return _RATES[key]
+
+
+def _wait_cost_rates(cfg):
     """USD per minute of arrival wait, by class (D-35). Proportional to the fuel margin at stake on a
     fueling visit (expected gallons x margin per gallon), scaled so that the average over arriving
     aircraft equals costs.arrival_wait_per_min. A jet kept waiting costs more than a piston."""

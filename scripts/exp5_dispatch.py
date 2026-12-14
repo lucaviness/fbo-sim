@@ -17,8 +17,7 @@ from src.search import enumerate_optimum, truck_options
 RULES = [("EDF, slack 15 min", "edf_fcfs", 15),
          ("EDF, slack 30 min", "edf_fcfs", 30),
          ("EDF, slack 60 min", "edf_fcfs", 60),
-         ("FCFS", "fcfs", None),
-         ("Arrivals first", "arrivals_first", None)]
+         ("FCFS", "fcfs", None)]
 
 
 def main():
@@ -28,7 +27,7 @@ def main():
     for name, rule, slack in RULES:
         cfg = cfg0.override({"service.arrival_target_wait": slack}) if slack is not None else cfg0
         fresh = make_demands(cfg, N, first_rep=FRESH)
-        ev, best = enumerate_optimum(cfg, truck_options(cfg), rule=rule, log=lambda s: None)
+        ev, best = enumerate_optimum(cfg, truck_options(cfg), rule=rule, log=lambda m: print(f"  {name}: {m}", flush=True))
         df = to_frame(ev)
         feas = df[feasible_mask(df, cfg)]
         picks = [("optimum", best[0], best[1])]

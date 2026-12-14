@@ -88,5 +88,5 @@ def feasible(row, costs):
     return meets_targets(row[3], row[5], row[6], costs)
 
 
-def truck_options(cfg, max_jeta=3, max_100ll=2):
+def truck_options(cfg, max_jeta=3, max_100ll=1):   # a 2nd 100LL truck never helped (D-36)
     return [{"100LL": a, "JetA": j} for a in range(1, max_100ll + 1) for j in range(1, max_jeta + 1)]
