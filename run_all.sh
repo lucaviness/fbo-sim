@@ -3,7 +3,7 @@
 # Run from the repo root:  sh run_all.sh      (about 1-1.5 h on 10 cores; Experiment 4 is most of it)
 set -e
 PY=.venv/bin/python
-$PY -m pytest -q                       # validation first (CLAUDE.md rule 4)
+$PY -m pytest -q                       # validation first
 $PY -m scripts.exp1_baseline      > results/exp1_log.txt
 $PY -m scripts.exp2_sipp          > results/exp2_log.txt
 $PY -m scripts.exp3_shift_opt     > results/exp3_log.txt

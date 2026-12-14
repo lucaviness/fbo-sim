@@ -19,7 +19,7 @@ INDENG 174 final video, due Wed Dec 16, 2026, 11:00 PM PT. Luca Caviness and Pat
 |---|---|
 | Segments 1–14 | Match the final PDF. |
 | Segment 2 (Luca's story) | Taken from the PDF's motivation paragraph. **Luca: say it in your own words.** It names Kaiser Air and Signature, as the PDF does. |
-| Segments 15–16 (challenges, takeaways, class fit) | **Drafted by Claude at Patrick's request; CLAUDE.md rule 7 says these are ours.** Built only from facts in `DECISIONS.md`, the commit history and the lecture slides. Both of us must reword and agree before filming. The PDF's Section 9 now covers the same ground and can be used as a guide. |
+| Segments 15–16 (challenges, takeaways, class fit) | **Drafted by Claude at Patrick's request; these are ours to say.** Built only from facts in `DECISIONS.md`, the commit history and the lecture slides. Both of us must reword and agree before filming. The PDF's Section 9 now covers the same ground and can be used as a guide. |
 | PDF issues flagged earlier | **Resolved (13 Dec, evening):** Figures 3–5 are in the PDF, Section 6.6 and Section 9 are written, and the executive summary now says five technicians need a 20-minute piston standard (a 15-minute standard needs six), as Section 6.4 does. |
 | Newer figures | The PDF now has `results/fig_hourly.png` (Figure 3, full axis) and the current `results/fig_schedules.png` (Figure 5). Slides 8 and 11 can keep their native charts or use these. |
 | Slide text to fix by hand | The deck was built before two changes, so edit these in PowerPoint (rebuilding would drop the inserted photos and clip): slide 6 title "written by hand" → "built from scratch, no simulation library" (matches the AI disclosure); slide 7 title and narration "35 tests" → "35 tests". |
