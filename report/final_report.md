@@ -94,7 +94,8 @@ and business aviation arrivals and 10,523 departures. Types are mapped to our fo
 the type code is unknown the engine type in the database decides. About 10% of kept arrivals end up
 with no class and are left out of the class mix.
 
-**What the data says.**
+\needspace{12\baselineskip}
+**What the data says.** Table 1 lists the inputs we take from the data.
 
 | Quantity                                                   | Value used in the model                                                                                       |
 | :--------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------ |
@@ -104,6 +105,8 @@ with no class and are left out of the class mix.
 | Class mix (piston / turboprop / light-mid jet / large jet) | 0.42 / 0.08 / 0.33 / 0.17                                                                                     |
 | Arrival hourly pattern                                     | Almost nothing from midnight to 06:00 (about 2% of arrivals); peak 11:00–18:00 (about 8% per hour)            |
 | Departure hourly pattern                                   | Same shape about one hour earlier (mean departure hour 13.2 against mean arrival hour 14.2); peak 09:00–18:00 |
+
+Table: Inputs measured from the OpenSky data, May 1 to October 31, 2026.
 
 **Overdispersion check.** For a Poisson process the variance of a count equals its mean. Weekday daily
 totals have a variance-to-mean ratio of 1.59 (index-of-dispersion test, p < 0.001), so days differ
@@ -291,7 +294,7 @@ with independent days. And the weekend looks like a lighter weekday (96.9% on ti
 
 ### 6.2 The dispatch rule is a free lever
 
-The order in which waiting jobs are served costs nothing to change. Table 2 runs the exact shift
+The order in which waiting jobs are served costs nothing to change. Table 3 runs the exact shift
 search of Section 6.3 once for each rule and reports each rule's best schedule on the hold-out days.
 
 | Rule                                   | Best schedule          | On time %      | Pistons, 90th pct wait (min) | Total cost $/day | vs. EDF 15 min |
@@ -644,6 +647,8 @@ parameter, with units and full source notes, is in `config.yaml`.
 | Service standards | 95% on time; p90 wait 5 min called ahead, 10 min unannounced | Assumption |
 
 Table: Key model inputs (`config.yaml`).
+
+\needspace{20\baselineskip}
 
 ## Appendix B. Dispatch allowance on the baseline schedule {.unnumbered}
 

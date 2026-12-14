@@ -1,10 +1,11 @@
+\usepackage{needspace}
 % LaTeX setup for the final report (used by report/build.sh).
 \usepackage{float}
 \floatplacement{figure}{H}
 \usepackage[font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false]{caption}
 \usepackage{titlesec}
-\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{0.7em}{}
-\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.7em}{}
+\titleformat{\section}{\needspace{9\baselineskip}\normalfont\Large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\needspace{7\baselineskip}\normalfont\large\bfseries}{\thesubsection}{0.7em}{}
 \titlespacing*{\section}{0pt}{2.0em}{0.7em}
 \titlespacing*{\subsection}{0pt}{1.4em}{0.45em}
 \usepackage{fancyhdr}
@@ -33,3 +34,6 @@
   \end{center}
   \vspace{1.0em}}
 \makeatother
+% No stray page holding only a repeated table header: no extra space after tables, and never
+% break a table just before its closing rule.
+\setlength{\LTpost}{0pt}

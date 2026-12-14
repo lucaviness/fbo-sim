@@ -131,7 +131,7 @@ def write_appendix(sw):
          "| Input | Value | Source |", "|:------------------------------------------|:----------------------------|:-----------|",
          *[f"| {n} | {val} | {t} |" for n, val, t in rows], "",
          "Table: Key model inputs (`config.yaml`).", "",
-         "## Appendix B. Dispatch allowance on the baseline schedule {.unnumbered}", "",
+         "\\needspace{20\\baselineskip}", "", "## Appendix B. Dispatch allowance on the baseline schedule {.unnumbered}", "",
          "| Rule | On time % | Arrival wait, mean (min) | Arrival wait, P90 (min) | Total cost $/day |", "|:------------------------------|:-----------|:-----------|:-----------|:-----------|"]
     for _, r in sw.iterrows():
         name = r.case.replace("edf_fcfs, arrival slack", "EDF, arrivals due").replace(" min", " min after landing") if r.case != "fcfs" else "First come, first served"
