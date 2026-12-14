@@ -249,13 +249,15 @@ Experiment 7 takes candidate schedules in order of cost and keeps the first one 
 standards in every scenario of Section 6.6 except the event day. Experiment 8 adds the FedEx feeder
 flights and repeats that search with them included.
 
-**Code and how to run it.** The code is in the submitted archive and at
-`github.com/lucaviness/fbo-sim`. The `README.md` there lists the setup (a Python virtual environment
-and `requirements.txt`) and one command per experiment. `python -m pytest -q` runs the validation
-tests, and `sh run_all.sh` regenerates every result, figure and table in this report, and the report
-itself, from fixed seeds. The raw OpenSky flight data is not included: OpenSky's terms do not allow
-redistributing it. Everything the experiments need from it is already summarized in `config.yaml`, so
-`run_all.sh` works without it; the README explains how to pull it again with one's own OpenSky account.
+**Code and how to run it.** The code is in the submitted files (folder `fbo-sim/`), which mirror our
+GitHub repository. Its `README.md` gives the setup: Python 3.14, a virtual environment and
+`pip install -r requirements.txt`. From the `fbo-sim/` folder, `python -m pytest -q` runs the 35
+validation tests (about 30 seconds), each experiment has its own one-line command in the README, and
+`sh run_all.sh` regenerates every result, figure and table in this report from fixed seeds (about an
+hour on a laptop); rebuilding this PDF at the end also needs pandoc and XeLaTeX. The raw OpenSky
+flight data is not included: OpenSky's terms do not allow redistributing it. Everything the
+experiments need from it is already summarized in `config.yaml`, so every command above works
+without it; the README explains how to pull it again with one's own OpenSky account.
 
 ## 5. Validation
 
