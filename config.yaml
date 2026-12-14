@@ -50,7 +50,7 @@ service:
   duration_mult:   {value: 1.0, units: "multiplier on every job duration (what-if knob for Experiment 2b only)", source: ASSUMPTION}
   remote_drive_min: {value: 10, units: "minutes one way for a truck to drive to the old T-hangars (added twice to a fuel job there)", source: "ASSUMPTION: Luca, line-service experience (D-34)"}
   defer_window_min: {value: 120, units: "minutes after touchdown by which non-quick-turn fuel is normally delivered (its EDF deadline)", source: "ASSUMPTION: Luca, usually within about 2 hours (D-32)"}
-  arrival_target_wait: {value: 15, units: "minutes; EDF treats an arrival as having deadline = release + this", source: ASSUMPTION}
+  arrival_target_wait: {value: 60, units: "minutes; EDF treats an unannounced arrival as having deadline = touchdown + this", source: "ASSUMPTION: chosen by Experiment 5 (D-38)"}
 
 resources:
   trucks:          {value: {100LL: 1, JetA: 2}, units: "count", source: ASSUMPTION}

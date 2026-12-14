@@ -1,0 +1,41 @@
+  EDF, slack 15 min: n=1: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 15 min: n=2: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 15 min: n=3: 1 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 15 min: n=4: 64 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 15 min: n=5: 565 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 15 min: n=6: 2995 patterns x 3 truck fleets, 1087 feasible, best so far 2527.990440849919
+  EDF, slack 15 min: n=7: lower bound 2770 >= best 2528 -> stop (optimum proven)
+EDF, slack 15 min: optimum 06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
+  EDF, slack 30 min: n=1: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 30 min: n=2: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 30 min: n=3: 1 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 30 min: n=4: 64 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 30 min: n=5: 565 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 30 min: n=6: 2995 patterns x 3 truck fleets, 894 feasible, best so far 2519.0190591052205
+  EDF, slack 30 min: n=7: lower bound 2770 >= best 2519 -> stop (optimum proven)
+EDF, slack 30 min: optimum 06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
+  EDF, slack 60 min: n=1: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 60 min: n=2: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 60 min: n=3: 1 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 60 min: n=4: 64 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 60 min: n=5: 565 patterns x 3 truck fleets, 0 feasible, best so far None
+  EDF, slack 60 min: n=6: 2995 patterns x 3 truck fleets, 453 feasible, best so far 2474.183683206726
+  EDF, slack 60 min: n=7: lower bound 2770 >= best 2474 -> stop (optimum proven)
+EDF, slack 60 min: optimum 06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
+  FCFS: n=1: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  FCFS: n=2: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+  FCFS: n=3: 1 patterns x 3 truck fleets, 0 feasible, best so far None
+  FCFS: n=4: 64 patterns x 3 truck fleets, 0 feasible, best so far None
+  FCFS: n=5: 565 patterns x 3 truck fleets, 0 feasible, best so far None
+  FCFS: n=6: 2995 patterns x 3 truck fleets, 259 feasible, best so far 2501.3366439125525
+  FCFS: n=7: lower bound 2770 >= best 2501 -> stop (optimum proven)
+FCFS: optimum 06:00x2 09:00x1 13:00x1 14:00x1 22:00x1 {'100LL': 1, 'JetA': 1}
+                case          pick                                         schedule  jeta_trucks  on_time  on_time_hw  mean_wait  mean_wait_hw  p90_wait_called  p90_wait_unannounced  total_cost  total_cost_hw  cost_minus_edf15_opt  cost_minus_edf15_opt_hw
+0  EDF, slack 15 min       optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1    0.982       0.004      0.977         0.150            0.064                 6.368    2522.064         27.586                 0.000                    0.000
+1  EDF, slack 15 min  best 6 techs  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1    0.982       0.004      0.977         0.150            0.064                 6.368    2522.064         27.586                   NaN                      NaN
+2  EDF, slack 30 min       optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1    0.983       0.004      1.008         0.157            0.064                 6.519    2518.160         27.184                -3.904                    4.809
+3  EDF, slack 30 min  best 6 techs  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1    0.983       0.004      1.008         0.157            0.064                 6.519    2518.160         27.184                   NaN                      NaN
+4  EDF, slack 60 min       optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1    0.989       0.003      1.098         0.179            0.064                 7.286    2483.324         20.506               -38.741                   14.676
+5  EDF, slack 60 min  best 6 techs  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1    0.989       0.003      1.098         0.179            0.064                 7.286    2483.324         20.506                   NaN                      NaN
+6               FCFS       optimum          06:00x2 09:00x1 13:00x1 14:00x1 22:00x1            1    0.984       0.004      1.292         0.188            0.080                 8.987    2517.194         26.410                -4.870                   17.208
+7               FCFS  best 6 techs          06:00x2 09:00x1 13:00x1 14:00x1 22:00x1            1    0.984       0.004      1.292         0.188            0.080                 8.987    2517.194         26.410                   NaN                      NaN
