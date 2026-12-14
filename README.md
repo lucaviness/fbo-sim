@@ -15,7 +15,7 @@ Developed on Python 3.14, macOS. Run everything from the repo root.
 
 ## Validation (run first)
 ```
-.venv/bin/python -m pytest -q        # 34 tests, about 25 s
+.venv/bin/python -m pytest -q        # 35 tests, about 25 s
 ```
 
 ## Experiments
@@ -35,6 +35,7 @@ sh run_all.sh        # about 1-1.5 h on 10 cores; Experiment 4 is most of it
 | `.venv/bin/python -m scripts.exp8_feeders` | FedEx feeder Caravans added back (they park at Signature): fixed schedules and cheapest schedule meeting all standards (needs exp3, exp6, exp7) | ~5 min |
 | `.venv/bin/python -m scripts.exp4_sensitivity` | Demand ±20%, event day, longer jet fueling, JSX, more variable days, weekend; re-optimised per scenario (needs exp3) | ~1 h |
 | `.venv/bin/python -m scripts.fig_schedules` / `fig_service_price` / `fig_diagrams` | Report figures | seconds |
+| `.venv/bin/python -m scripts.anim_same_day` | Video clip: one busy afternoon, baseline vs recommended (needs `ffmpeg`, e.g. `brew install ffmpeg`) | about 3 min |
 | `.venv/bin/python -m scripts.make_report_tables` | `results/report_tables.md` and `results/report_appendix.md` | seconds |
 | `sh report/build.sh` | Report PDF via pandoc + XeLaTeX (needs pandoc, a TeX distribution and the Libertinus fonts) | ~2 s |
 

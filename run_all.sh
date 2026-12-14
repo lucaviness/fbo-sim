@@ -16,6 +16,7 @@ $PY -m scripts.fig_schedules
 $PY -m scripts.fig_service_price
 $PY -m scripts.fig_cost_vs_ontime
 $PY -m scripts.fig_hourly
+command -v ffmpeg >/dev/null && $PY -m scripts.anim_same_day   # video clip; needs ffmpeg
 $PY -m scripts.fig_diagrams
 $PY -m scripts.make_report_tables
 sh report/build.sh                     # report/Staffing_the_Ramp_final.pdf
