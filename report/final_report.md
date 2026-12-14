@@ -354,7 +354,7 @@ unannounced arrivals wait more than 10 minutes. Its tightest hours are the shoul
 and from 18:00 to 21:00, 10–16% of unannounced arrivals wait longer than 10 minutes. The daily
 standard is still met, but those are the hours to watch if traffic grows.
 
-![The baseline, the minimum-cost schedule and the robust schedule of Section 6.6. Each bar is one technician's 8-hour shift; the gray area is the workload in technician-hours per hour.](../results/fig_schedules.pdf)
+![The baseline, recommended and robust schedules. Bars along the top of each panel are individual 8-hour shifts, labeled by start time. Below them, the navy line is the number of technicians on duty and the gray area is the average workload, in technician-hours of work per hour. Staffing sits well above the average workload because work arrives in random bursts and arriving aircraft must be met within minutes, not on average over the hour.](../results/fig_schedules.pdf)
 
 ### 6.4 The piston standard decides the headcount
 

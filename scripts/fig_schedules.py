@@ -1,59 +1,79 @@
-"""Figure: the schedules side by side as shift bars, over the day's workload.
+"""Figure: the schedules side by side, shift by shift, against the day's workload.
 
-One panel per schedule (baseline, Experiment-3 optimum, Experiment-7 robust schedule). Each bar is
-one technician's 8-hour shift (wrapping past midnight); the shaded area is the offered load in
-tech-hours per hour (mean over generated days). Needs results/exp3_best.json and exp7_robust.json.
+One panel per schedule (baseline, recommended = Experiment-3 optimum, Experiment-7 robust). In each:
+- gray area: workload, the mean tech-hours of work arriving per hour (offered load);
+- navy step line: technicians on duty in each hour (same scale, people);
+- thin bars along the top: each technician's 8-hour shift (wrapping past midnight), labeled with
+  its start time, so the overlaps are visible.
+Needs results/exp3_best.json and exp7_robust.json.
 Run:  .venv/bin/python -m scripts.fig_schedules
 """
 import os
 
 import matplotlib.pyplot as plt
+import numpy as np
 
 from scripts.common import *
 from src import plotting as P
 from src.sipp import estimate_workload
 
 
-def shifts(starts, hours):
-    """List of (start, n) expanded to one entry per tech."""
+def shifts(starts):
     return [h for h, n in sorted((int(k), v) for k, v in starts.items()) for _ in range(n)]
+
+
+def on_duty(techs, H):
+    c = np.zeros(24)
+    for h in techs:
+        for t in range(h, h + H):
+            c[t % 24] += 1
+    return c
+
+
+def label(starts):
+    return ", ".join(f"{h:02d}" + (f" ×{n}" if n > 1 else "") for h, n in sorted((int(k), v) for k, v in starts.items()))
 
 
 def main():
     cfg = load_config()
     H = cfg.shifts.shift_hours
-    panels = [("Baseline (assumed current practice)", {int(k): v for k, v in cfg.shifts.baseline_starts.items()},
+    panels = [("Baseline (assumed)", {int(k): v for k, v in cfg.shifts.baseline_starts.items()},
                dict(cfg.resources.trucks))]
-    for name, title in [("exp3_best.json", "Minimum cost, base weekday (Experiment 3)"),
-                        ("exp7_robust.json", "Robust: meets both targets in every scenario (Experiment 7)")]:
+    for name, title in [("exp3_best.json", "Recommended"),
+                        ("exp7_robust.json", "Robust")]:
         if os.path.exists(out(name)):
             b = load_json(name)
             panels.append((title, {int(k): v for k, v in b["starts"].items()}, b["trucks"]))
     lam, s_bar = estimate_workload(cfg)
-    load = list(lam * s_bar / 60)
-    P.style()
-    fig, axes = plt.subplots(len(panels), 1, figsize=(7, 1.6 + 1.25 * len(panels)), sharex=True)
+    load = np.asarray(lam * s_bar / 60)
     nmax = max(sum(p[1].values()) for p in panels)
+    top = 4.6                                                   # people scale shown (max on duty is 4)
+    P.style()
+    fig, axes = plt.subplots(len(panels), 1, figsize=(7, 1.2 + 2.0 * len(panels)), sharex=True)
     for ax, (title, starts, trucks) in zip(axes, panels):
-        techs = shifts(starts, H)
-        ax2 = ax.twinx()
-        ax2.fill_between(range(25), load + [load[-1]], step="post", color=P.GRID, alpha=0.9, lw=0)
-        ax2.set_ylim(0, max(load) * 1.15); ax2.set_yticks([]); ax2.grid(False)
-        for s in ("top", "right", "left"):
-            ax2.spines[s].set_visible(False)
-        ax.set_zorder(ax2.get_zorder() + 1); ax.patch.set_visible(False)
+        techs = shifts(starts)
+        duty = on_duty(techs, H)
+        x = np.arange(25)
+        ax.fill_between(x, np.append(load, load[-1]), step="post", color="#d9d9d9", lw=0, zorder=1,
+                        label="Workload (tech-hours of work per hour)")
+        ax.step(x, np.append(duty, duty[-1]), where="post", color=P.SERIES[0], lw=1.8, zorder=3,
+                label="Technicians on duty")
+        # shift bars in a band above the people scale
+        lane_h, base = 0.42, top + 0.35
         for i, h in enumerate(techs):
-            y = len(techs) - 1 - i
-            for a, b in [(h, min(h + H, 24)), (0, h + H - 24)] if h + H > 24 else [(h, h + H)]:
-                if b > a:
-                    ax.barh(y, b - a, left=a, height=0.62, color=P.SERIES[0], alpha=0.9)
-            ax.text(h + 0.15 if h + H <= 24 else h + 0.15, y, f"{h:02d}:00", va="center", ha="left", fontsize=7, color="white")
+            y = base + i * lane_h
+            for a, b in ([(h, 24), (0, h + H - 24)] if h + H > 24 else [(h, h + H)]):
+                ax.barh(y, b - a, left=a, height=lane_h * 0.78, color=P.SERIES[0], alpha=0.85, zorder=2)
+            ax.text(h + 0.12, y, f"{h:02d}:00", va="center", ha="left", fontsize=6.3, color="white", zorder=4)
+        ax.set_ylim(0, base + nmax * lane_h)
+        ax.set_yticks(range(0, 5)); ax.set_ylabel("People")
+        ax.axhline(top + 0.12, color=P.GRID, lw=0.8)
         n = len(techs)
-        ax.set_ylim(-0.6, nmax - 0.4); ax.set_yticks([])
-        ax.set_title(f"{title}: {n} techs, {trucks['JetA']} Jet-A + {trucks['100LL']} 100LL truck", fontsize=9)
+        ax.set_title(f"{title}: {label(starts)} · {n} techs · {trucks['JetA']} Jet-A + {trucks['100LL']} 100LL truck",
+                     fontsize=8.3, loc="left")
         ax.grid(axis="y", visible=False)
-    P.hour_axis(axes[-1])
-    axes[-1].set_xlabel("Hour of day (local)   ·   blue bars: one technician's 8-hour shift   ·   grey: workload, tech-hours per hour")
+    axes[0].legend(loc="upper right", bbox_to_anchor=(1, 0.6), fontsize=7.2, frameon=False)
+    P.hour_axis(axes[-1]); axes[-1].set_xlabel("Hour of day (local)")
     fig.tight_layout(); P.save(fig, out("fig_schedules.png")); plt.close(fig)
     print("wrote results/fig_schedules.png")
 
