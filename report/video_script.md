@@ -11,7 +11,7 @@ PowerPoint slides in Berkeley colors, recorded with a webcam inset, plus one sho
 | Model, data, methods, validation narration | Done; follows Luca's model changes D-31 to D-38 |
 | Challenges, takeaways, class fit (segment 14) | **Drafted by Claude at Patrick's request. Both of us must read it, reword it in our own voice and agree to it.** Now budgeted 0:55 to make room for the animation (segment 10b): about 130 words, so trim roughly 15 when rewording. CLAUDE.md rule 7 says these sections are ours; this draft only uses facts already recorded in `DECISIONS.md`, the commit history and the lecture slides. |
 | Luca's waiting story (segment 2) | Matches the final report's wording ("I've waited 30 minutes"). Luca to say it in his own words. |
-| Results narration (segments 8–13) | **Filled from the final rerun (13 Dec).** Numbers match `report/final_report.md` and `results/`. One sentence in segment 12 (event day) to confirm when Experiment 4 finishes. New segment 10b plays the same-day animation. |
+| Results narration (segments 8–13) | **Filled from the final rerun (13 Dec).** Numbers match `report/final_report.md` and `results/`. Segment 12 confirmed against Experiment 4. New segment 10b plays the same-day animation. |
 | Naming the FBOs | Resolved: the final report names Kaiser Air and Signature. The script still doesn't need to. |
 
 ## Production decisions
@@ -244,10 +244,11 @@ hold-out days.)
 **Slide:** the Experiment 7 table (`results/exp7_robust.csv`, report Table 6): baseline,
 recommended and robust schedules across the scenarios, on-time % and piston p90.
 
-**Narration:** `[CHECK when Experiment 4 finishes: the event-day sentence]`
+**Narration:**
 > Then we stress-tested it. With 20 percent less traffic the same shape still works. With 20 percent
 > more, the cheapest schedule needs a seventh technician. Slower jet fueling needs a second jet
-> truck, and on a busy event day no schedule we searched meets every target. So we searched for the
+> truck. A busy event day is different: even seven technicians fall short, so that day needs extra
+> people brought in. So we searched for the
 > one schedule that meets all three targets in every scenario except the event day: seven technicians
 > and two jet trucks, 459 dollars a day more than our recommendation.
 
@@ -392,7 +393,7 @@ All from `results/` on the `final-report` branch (300-dpi PNGs; use these in Pow
 ## Before filming
 
 - [ ] Luca: confirm or rewrite segment 2, and decide whether to name the two FBOs.
-- [x] Fill the results segments from `results/` and the final report (done 13 Dec; confirm the event-day sentence in segment 12 after Experiment 4).
+- [x] Fill the results segments from `results/` and the final report (done 13 Dec).
 - [ ] Both: reword segment 14 in our own words and agree to it.
 - [ ] Supply photos for slides 1, 2 and 15.
 - [ ] Download S1–S5 at full size and put the credits on the closing slide.
