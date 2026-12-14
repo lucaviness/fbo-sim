@@ -1,33 +1,34 @@
-n=1: 0 patterns x 6 truck fleets, 0 feasible, best so far None
-n=2: 0 patterns x 6 truck fleets, 0 feasible, best so far None
-n=3: 1 patterns x 6 truck fleets, 0 feasible, best so far None
-n=4: 64 patterns x 6 truck fleets, 34 feasible, best so far 2039.2986033648058
-n=5: lower bound 2050 >= best 2039 -> stop (optimum proven)
-search took 7 s, 390 schedule x fleet combinations
-n=1: 0 patterns x 6 truck fleets, 0 feasible, best so far None
-n=2: 0 patterns x 6 truck fleets, 0 feasible, best so far None
-n=3: 1 patterns x 6 truck fleets, 0 feasible, best so far None
-n=4: 64 patterns x 6 truck fleets, 180 feasible, best so far 1939.563485690597
-n=5: lower bound 2050 >= best 1940 -> stop (optimum proven)
-                                case  n_techs  jeta_trucks  avgas_trucks  on_time  on_time_hw  mean_wait  total_cost  total_cost_hw  cost_minus_baseline  cost_minus_baseline_hw  search_cost  search_on_time
-0    06:00x1 10:00x1 14:00x1 22:00x1        4            1             1    0.965       0.007      4.297    2044.660         57.897             -267.485                  45.319     2039.299           0.969
-1    06:00x1 11:00x1 14:00x1 22:00x1        4            1             1    0.960       0.009      4.352    2090.599         74.919             -221.546                  64.732     2089.010           0.960
-2    06:00x1 10:00x1 15:00x1 22:00x1        4            1             1    0.954       0.008      5.308    2141.668         64.901             -170.477                  49.703     2136.240           0.958
-3    06:00x1 10:00x1 14:00x1 22:00x1        4            1             2    0.965       0.007      4.302    2144.812         57.956             -167.332                  45.389     2140.320           0.968
-4    06:00x1 09:00x1 14:00x1 22:00x1        4            1             1    0.958       0.008      5.594    2131.668         69.664             -180.476                  58.216     2140.628           0.959
-5    05:00x1 10:00x1 14:00x1 22:00x1        4            1             1    0.950       0.009      5.399    2168.928         68.160             -143.216                  53.301     2160.066           0.956
-6    06:00x1 10:00x1 14:00x1 22:00x1        4            2             1    0.967       0.007      4.418    2184.373         57.476             -127.772                  44.401     2179.583           0.971
-7    06:00x1 11:00x1 14:00x1 22:00x1        4            1             2    0.960       0.009      4.349    2190.469         74.906             -121.676                  64.677     2187.925           0.960
-8    06:00x1 11:00x1 14:00x1 22:00x1        4            2             1    0.962       0.009      4.475    2225.355         74.160              -86.790                  63.142     2221.964           0.963
-9    06:00x1 10:00x1 15:00x1 22:00x1        4            1             2    0.954       0.008      5.312    2242.825         65.122              -69.319                  49.836     2237.194           0.958
-10  BASELINE 06:00x2 14:00x2 22:00x1        5            2             1    0.992       0.003      1.910    2312.145         24.703                  NaN                     NaN          NaN             NaN
-   jeta_trucks  avgas_trucks                         schedule  n_techs  total_cost  on_time  mean_wait
-0            1             1  06:00x1 10:00x1 14:00x1 22:00x1        4    2039.299    0.969      4.481
-1            1             2  06:00x1 10:00x1 14:00x1 22:00x1        4    2140.320    0.968      4.482
-2            2             1  06:00x1 10:00x1 14:00x1 22:00x1        4    2179.583    0.971      4.562
-3            2             2  06:00x1 10:00x1 14:00x1 22:00x1        4    2276.631    0.971      4.564
-4            3             1  06:00x1 10:00x1 14:00x1 22:00x1        4    2329.583    0.971      4.562
-5            3             2  06:00x1 10:00x1 14:00x1 22:00x1        4    2426.631    0.971      4.564
-                                            case  jeta_trucks  avgas_trucks  on_time  on_time_hw  mean_wait  total_cost  total_cost_hw
-0  FCFS optimum: 06:00x1 10:00x1 14:00x1 22:00x1            1             1    0.982       0.004      4.928    1962.416         42.923
-1   EDF optimum: 06:00x1 10:00x1 14:00x1 22:00x1            1             1    0.965       0.007      4.297    2044.660         57.897
+n=1: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+n=2: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+n=3: 1 patterns x 3 truck fleets, 0 feasible, best so far None
+n=4: 64 patterns x 3 truck fleets, 0 feasible, best so far None
+n=5: 565 patterns x 3 truck fleets, 0 feasible, best so far None
+n=6: 2995 patterns x 3 truck fleets, 453 feasible, best so far 2474.183683206726
+n=7: lower bound 2770 >= best 2474 -> stop (optimum proven)
+search took 134 s, 10875 schedule x fleet combinations
+n=1: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+n=2: 0 patterns x 3 truck fleets, 0 feasible, best so far None
+n=3: 1 patterns x 3 truck fleets, 0 feasible, best so far None
+n=4: 64 patterns x 3 truck fleets, 0 feasible, best so far None
+n=5: 565 patterns x 3 truck fleets, 0 feasible, best so far None
+n=6: 2995 patterns x 3 truck fleets, 259 feasible, best so far 2501.3366439125525
+n=7: lower bound 2770 >= best 2501 -> stop (optimum proven)
+                                               case  n_techs  jeta_trucks  avgas_trucks  on_time  on_time_hw  mean_wait  total_cost  total_cost_hw  cost_minus_baseline  cost_minus_baseline_hw  search_cost  search_on_time
+0   06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1        6            1             1    0.989       0.003      1.098    2483.324         20.506               60.894                  40.501     2474.184           0.991
+1   06:00x1 08:00x1 10:00x1 13:00x1 14:00x1 22:00x1        6            1             1    0.988       0.003      1.086    2488.503         21.377               66.073                  42.322     2474.344           0.991
+2           06:00x2 10:00x1 13:00x1 14:00x1 22:00x1        6            1             1    0.988       0.003      1.179    2487.522         21.217               65.092                  39.886     2474.493           0.991
+3   06:00x1 08:00x1 10:00x1 13:00x1 15:00x1 22:00x1        6            1             1    0.988       0.003      1.048    2490.800         21.540               68.370                  41.953     2475.109           0.991
+4   06:00x1 07:00x1 10:00x1 13:00x1 15:00x1 22:00x1        6            1             1    0.989       0.003      1.071    2484.644         20.476               62.214                  40.499     2476.004           0.990
+5   06:00x1 08:00x1 10:00x1 13:00x1 16:00x1 22:00x1        6            1             1    0.987       0.003      1.108    2492.974         21.579               70.544                  41.869     2479.005           0.990
+6           06:00x1 08:00x1 10:00x1 14:00x2 22:00x1        6            1             1    0.988       0.003      0.981    2489.314         22.196               66.884                  42.131     2479.246           0.990
+7   06:00x1 07:00x1 09:00x1 13:00x1 14:00x1 22:00x1        6            1             1    0.989       0.003      1.241    2484.248         20.471               61.818                  41.213     2480.078           0.990
+8           06:00x1 07:00x1 10:00x1 14:00x2 22:00x1        6            1             1    0.989       0.003      0.995    2484.138         21.190               61.708                  40.213     2480.086           0.990
+9   06:00x1 08:00x1 10:00x1 14:00x1 15:00x1 22:00x1        6            1             1    0.987       0.003      1.007    2492.955         21.528               70.525                  41.265     2480.120           0.990
+10                 BASELINE 06:00x2 14:00x2 22:00x1        5            2             1    0.966       0.008      3.815    2422.430         50.084                  NaN                     NaN          NaN             NaN
+   jeta_trucks  avgas_trucks                                         schedule  n_techs  total_cost  on_time  mean_wait  p90_wait_called  p90_wait_unannounced
+0            1             1  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1        6    2474.184    0.991      1.082             0.02                 7.070
+1            2             1  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1        6    2610.449    0.993      1.153             0.02                 7.693
+2            3             1  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1        6    2758.463    0.993      1.159             0.02                 7.754
+                                                           case  jeta_trucks  avgas_trucks  on_time  on_time_hw  mean_wait  total_cost  total_cost_hw
+0         FCFS optimum: 06:00x2 09:00x1 13:00x1 14:00x1 22:00x1            1             1    0.984       0.004      1.292    2517.194         26.410
+1  EDF optimum: 06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1            1             1    0.989       0.003      1.098    2483.324         20.506

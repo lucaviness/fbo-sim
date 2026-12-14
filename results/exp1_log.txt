@@ -1,59 +1,67 @@
-late jobs: 86 {'minutes_late': 8.2, 'lead_time': 44.9, 'duration': 11.2, 'waited': 43.8} | share that could not have made it even if started at once: 0.0
-                                  0  ...                   3
-case             weekday / edf_fcfs  ...  weekend / edf_fcfs
-n_reps                          200  ...                 200
-on_time                       0.988  ...               0.993
-on_time_hw                    0.005  ...               0.003
-n_late                         0.39  ...                0.21
-n_late_hw                     0.152  ...               0.096
-mean_wait                     2.045  ...               1.887
-mean_wait_hw                  0.225  ...                0.21
-p90_wait                      6.991  ...               6.644
-p90_wait_hw                   0.814  ...               0.821
-tech_util                     0.346  ...               0.324
-tech_util_hw                  0.009  ...               0.009
-util_JetA                     0.096  ...               0.089
-util_JetA_hw                  0.003  ...               0.003
-util_100LL                    0.056  ...               0.051
-util_100LL_hw                 0.002  ...               0.002
-labor_cost                   1800.0  ...              1800.0
-labor_cost_hw                   0.0  ...                 0.0
-truck_cost                    400.0  ...               400.0
-truck_cost_hw                   0.0  ...                 0.0
-penalty_cost                   78.0  ...                42.0
-penalty_cost_hw              30.343  ...              19.287
-wait_cost                    67.525  ...              59.103
-wait_cost_hw                  9.513  ...                8.04
-total_cost                 2345.525  ...            2301.103
-total_cost_hw                37.315  ...              24.988
+late jobs: 264 {'minutes_late': 16.3, 'lead_time': 55.0, 'duration': 14.6, 'waited': 62.6} | share that could not have made it even if started at once: 0.0
+                                          0  ...                   3
+case                     weekday / edf_fcfs  ...  weekend / edf_fcfs
+n_reps                                  200  ...                 200
+on_time                               0.961  ...               0.969
+on_time_hw                            0.011  ...               0.009
+n_late                                1.255  ...               0.895
+n_late_hw                             0.365  ...               0.265
+mean_wait                             4.135  ...                 3.5
+mean_wait_hw                          0.655  ...               0.464
+p90_wait                             15.089  ...               12.31
+p90_wait_hw                           2.489  ...               1.837
+p90_wait_called                       0.336  ...                0.15
+p90_wait_called_hw                    0.167  ...               0.129
+p90_wait_unannounced                 24.597  ...              21.714
+p90_wait_unannounced_hw               3.056  ...               2.531
+deferred_in_window                     0.96  ...               0.963
+deferred_in_window_hw                 0.021  ...               0.021
+quick_turn_minutes                   35.618  ...              34.181
+quick_turn_minutes_hw                 1.687  ...               1.293
+tech_util                             0.414  ...               0.389
+tech_util_hw                          0.011  ...                0.01
+util_JetA                             0.095  ...               0.089
+util_JetA_hw                          0.003  ...               0.003
+util_100LL                            0.117  ...               0.107
+util_100LL_hw                         0.006  ...               0.006
+labor_cost                           1800.0  ...              1800.0
+labor_cost_hw                           0.0  ...                 0.0
+truck_cost                            400.0  ...               400.0
+truck_cost_hw                           0.0  ...                 0.0
+penalty_cost                          251.0  ...               179.0
+penalty_cost_hw                      73.012  ...              53.002
+wait_cost                            20.207  ...              14.795
+wait_cost_hw                           5.43  ...               3.463
+total_cost                         2471.207  ...            2393.795
+total_cost_hw                        76.572  ...              55.043
 
-[26 rows x 4 columns]
+[34 rows x 4 columns]
                               case  n_reps  ...  total_cost  total_cost_hw
-0    edf_fcfs, arrival slack 5 min     200  ...    2344.808         36.979
-1   edf_fcfs, arrival slack 15 min     200  ...    2345.525         37.315
-2   edf_fcfs, arrival slack 30 min     200  ...    2323.167         31.647
-3   edf_fcfs, arrival slack 45 min     200  ...    2293.186         20.305
-4   edf_fcfs, arrival slack 60 min     200  ...    2287.901         15.811
-5   edf_fcfs, arrival slack 90 min     200  ...    2290.917         14.936
-6  edf_fcfs, arrival slack 120 min     200  ...    2296.741         16.680
-7                             fcfs     200  ...    2297.639         20.957
+0    edf_fcfs, arrival slack 5 min     200  ...    2625.248         97.008
+1   edf_fcfs, arrival slack 15 min     200  ...    2623.429         95.418
+2   edf_fcfs, arrival slack 30 min     200  ...    2595.920         91.803
+3   edf_fcfs, arrival slack 45 min     200  ...    2537.283         83.861
+4   edf_fcfs, arrival slack 60 min     200  ...    2471.207         76.572
+5   edf_fcfs, arrival slack 90 min     200  ...    2411.614         65.926
+6  edf_fcfs, arrival slack 120 min     200  ...    2382.404         56.457
+7                             fcfs     200  ...    2523.661         77.333
 
 [8 rows x 10 columns]
                   comparison      metric  mean_diff  half_width
-0            edf_fcfs - fcfs     on_time    -0.0087      0.0038
-1            edf_fcfs - fcfs   mean_wait    -0.2305      0.1466
-2            edf_fcfs - fcfs  total_cost    47.8854     21.8800
-3  edf_fcfs - arrivals_first     on_time     0.0003      0.0004
-4  edf_fcfs - arrivals_first   mean_wait     0.0417      0.0302
-5  edf_fcfs - arrivals_first  total_cost    -0.2975      2.4485
+0            edf_fcfs - fcfs     on_time     0.0079      0.0045
+1            edf_fcfs - fcfs   mean_wait    -0.3514      0.1772
+2            edf_fcfs - fcfs  total_cost   -52.4545     28.5740
+3  edf_fcfs - arrivals_first     on_time     0.0258      0.0059
+4  edf_fcfs - arrivals_first   mean_wait     1.2823      0.4340
+5  edf_fcfs - arrivals_first  total_cost  -155.5821     38.8265
        metric  pilot_std  ...  target_half_width  required_reps
-0     on_time     0.0332  ...              0.005            173
-1   mean_wait     1.6153  ...              0.250            163
-2  total_cost   267.6093  ...             25.000            443
+0     on_time     0.0756  ...              0.005            881
+1   mean_wait     4.6940  ...              0.250           1357
+2  total_cost   549.1479  ...             25.000           1856
 
 [3 rows x 5 columns]
        metric  diff_crn  ...  hw_independent  variance_ratio_ind_over_crn
-0     on_time     0.011  ...          0.0047                       1.0899
-1  total_cost   243.510  ...         37.7466                       1.2141
+0     on_time    0.0311  ...          0.0110                       1.5038
+1  total_cost  141.5971  ...         79.3882                       1.4122
 
 [2 rows x 6 columns]
