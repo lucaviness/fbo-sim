@@ -106,11 +106,11 @@ def main():
 
     lam, s_bar = estimate_workload(cfg)
     fig, ax = plt.subplots(figsize=(7, 3.2))
-    P.step_hours(ax, staff_of(cfg, b.starts), color=P.SERIES[0], label=f"Optimised ({b.schedule})")
+    P.step_hours(ax, staff_of(cfg, b.starts), color=P.SERIES[0], label=f"Optimized ({b.schedule})")
     P.step_hours(ax, staff_of(cfg, base_starts), color=P.SERIES[1], label=f"Baseline ({label(base_starts)})", ls="--")
     P.step_hours(ax, list(lam * s_bar / 60), color=P.SERIES[2], label="Offered load (job-hours per hour)")
     ax.set_ylabel("Techs"); ax.set_ylim(0, 4.2); P.hour_axis(ax); ax.legend(loc="upper left")
-    ax.set_title("Optimised vs. baseline staffing")
+    ax.set_title("Optimized vs. baseline staffing")
     fig.tight_layout(); P.save(fig, out("exp3_staffing.png")); plt.close(fig)
 
     show = ["case", "n_techs", "jeta_trucks", "avgas_trucks", "on_time", "on_time_hw", "mean_wait", "total_cost", "total_cost_hw", "cost_minus_baseline", "cost_minus_baseline_hw", "search_cost", "search_on_time"]

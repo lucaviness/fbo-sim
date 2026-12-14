@@ -39,8 +39,8 @@ def main():
                          "$/day": [pm(c, k, 1, 0)[0] for k in ["labor_cost", "truck_cost", "penalty_cost", "wait_cost", "total_cost"]]})
     parts.append(md("T2. Baseline cost breakdown (weekday, EDF)", cost))
     u = pd.DataFrame({"resource": ["techs", "Jet-A trucks", "100LL truck"],
-                      "utilisation %": [pm(c, k, 100, 1)[0] for k in ["tech_util", "util_JetA", "util_100LL"]]})
-    parts.append(md("T3. Baseline utilisation (weekday, EDF)", u))
+                      "utilization %": [pm(c, k, 100, 1)[0] for k in ["tech_util", "util_JetA", "util_100LL"]]})
+    parts.append(md("T3. Baseline utilization (weekday, EDF)", u))
     parts.append(md("T4. Dispatch rules, paired differences on common random numbers", pd.read_csv(out("exp1_rule_differences.csv")).round(4)))
     sw = pd.read_csv(out("exp1_edf_slack_sweep.csv"))
     t = sw[["case"]].copy()
@@ -94,29 +94,43 @@ def main():
     write_appendix(sw)
 
 
-def _fmt(v):
-    if isinstance(v, dict):
-        return ", ".join(f"{k}: {_fmt(x)}" for k, x in v.items())
-    if isinstance(v, list):
-        return "[" + ", ".join(_fmt(x) for x in v) + "]" if len(v) <= 6 else f"{len(v)} values (hourly profile)"
-    return str(v)
-
-
 def write_appendix(sw):
     cfg = yaml.safe_load(open("config.yaml"))
-    rows = []
-    for sec, params in cfg.items():
-        for name, p in params.items():
-            if not isinstance(p, dict) or "value" not in p:
-                continue
-            src = str(p.get("source", ""))
-            tag = src.split(":")[0].split(" ")[0]
-            rows.append(f"| {sec}.{name.replace('_', '\\_')} | {_fmt(p['value'])} | {p.get('units', '')} | {tag} |")
-    a = ["## Appendix A. Parameters {.unnumbered}", "",
-         "Every parameter in `config.yaml`, with its source tag. The full source notes (data files, citations and",
-         "the `DECISIONS.md` entry behind each assumption) are in the file itself.", "",
-         "| Parameter | Value | Units | Source |", "|:----------------------------------|:-----------------|:------------------------------------|:-----------|", *rows, "",
-         "Table: Model parameters (`config.yaml`).", "",
+    v = lambda sec, name: cfg[sec][name]["value"]
+    tag = lambda sec, name: str(cfg[sec][name]["source"]).split(":")[0].split(" ")[0].capitalize()
+    pct = lambda xs: " / ".join(f"{100 * x:.0f}%" for x in xs)
+    d, s, c = "demand", "service", "costs"
+    rows = [
+        ("Arrivals at Oakland (GA/business), weekday", f"{v(d, 'field_arrivals_weekday')} per day", tag(d, "field_arrivals_weekday")),
+        ("Departures at Oakland (GA/business), weekday", f"{v(d, 'field_departures_weekday')} per day", tag(d, "field_departures_weekday")),
+        ("Hourly pattern of arrivals and of departures", "24 hourly shares each (Section 2)", tag(d, "hourly_shape")),
+        ("Class mix: piston / turboprop / light-mid jet / large jet", pct(v(d, "class_probs")), tag(d, "class_probs")),
+        ("Day-to-day variation of traffic", f"coefficient of variation {v(d, 'daily_cv')}", tag(d, "daily_cv")),
+        ("Our FBO's share of that traffic", f"{100 * v(d, 'fbo_share'):.0f}%", tag(d, "fbo_share")),
+        ("Parking time", f"Uniform({v(s, 'park_min')}, {v(s, 'park_max')}) min", tag(s, "park_min")),
+        ("Arrivals requesting fuel, by class", pct(v(d, "p_fuel_on_arrival")), tag(d, "p_fuel_on_arrival")),
+        ("Departure jobs: fuel / tow / both", pct(v(d, "dep_jobset_probs")), tag(d, "dep_jobset_probs")),
+        ("Departure request lead time", f"{v(d, 'lead_min')} + Exp(mean {v(d, 'lead_mean_excess')}) min", tag(d, "lead_min")),
+        ("Gallons requested, by class", "truncated gamma, " + " / ".join(f"{lo}-{hi}" for lo, hi in zip(v(s, "gallons_lo"), v(s, "gallons_hi"))) + " gal",
+         tag(s, "gallons_scale")),
+        ("Pump rate: 100LL / Jet-A", f"{v(s, 'pump_rate')['100LL']} / {v(s, 'pump_rate')['JetA']} gal/min", tag(s, "pump_rate")),
+        ("Crews that call ahead, by class", pct(v(d, "p_call_ahead")) + f"; {v(d, 'call_ahead_min')} min notice", tag(d, "p_call_ahead")),
+        ("Piston fuel as a quick turn (else within 2 h)", f"{100 * v(d, 'p_quick_turn')[0]:.0f}%", tag(d, "p_quick_turn")),
+        ("Pistons at the old T-hangars; extra drive", f"{100 * v(d, 'p_remote')[0]:.0f}%; {v(s, 'remote_drive_min')} min each way", tag(d, "p_remote")),
+        ("Labor cost", f"${v(c, 'labor_per_tech_hour')} per tech-hour", tag(c, "labor_per_tech_hour")),
+        ("Truck cost: 100LL / Jet-A", f"${v(c, 'truck_per_day')['100LL']} / ${v(c, 'truck_per_day')['JetA']} per day", tag(c, "truck_per_day")),
+        ("Late-departure penalty", f"${v(c, 'late_departure')} each", tag(c, "late_departure")),
+        ("Fuel margin: 100LL / Jet-A (weights the waiting cost)", f"${v(c, 'fuel_margin')['100LL']:.2f} / ${v(c, 'fuel_margin')['JetA']:.2f} per gal", tag(c, "fuel_margin")),
+        ("Service standards", f"{100 * v(c, 'target_on_time'):.0f}% on time; p90 wait {v(c, 'target_p90_wait_called')} min called ahead, "
+                              f"{v(c, 'target_p90_wait_unannounced')} min unannounced", tag(c, "target_on_time")),
+    ]
+    a = ["\\newpage", "", "## Appendix A. Key inputs {.unnumbered}", "",
+         "The inputs that drive the results, and where each comes from: measured from the OpenSky data (Data),",
+         "taken from a published source (Published), or our own estimate (Assumption). Every other",
+         "parameter, with units and full source notes, is in `config.yaml`.", "",
+         "| Input | Value | Source |", "|:------------------------------------------|:----------------------------|:-----------|",
+         *[f"| {n} | {val} | {t} |" for n, val, t in rows], "",
+         "Table: Key model inputs (`config.yaml`).", "",
          "## Appendix B. Dispatch allowance on the baseline schedule {.unnumbered}", "",
          "| Rule | On time % | Arrival wait, mean (min) | Arrival wait, P90 (min) | Total cost $/day |", "|:------------------------------|:-----------|:-----------|:-----------|:-----------|"]
     for _, r in sw.iterrows():

@@ -15,7 +15,7 @@ Developed on Python 3.14, macOS. Run everything from the repo root.
 
 ## Validation (run first)
 ```
-.venv/bin/python -m pytest -q        # 31 tests, about 10 s
+.venv/bin/python -m pytest -q        # 34 tests, about 25 s
 ```
 
 ## Experiments
@@ -32,6 +32,7 @@ sh run_all.sh        # about 1-1.5 h on 10 cores; Experiment 4 is most of it
 | `.venv/bin/python -m scripts.exp5_dispatch` | Shift search repeated for each dispatch rule (EDF 15/30/60 min, FCFS) | ~10 min |
 | `.venv/bin/python -m scripts.exp6_service_price` | Every schedule up to 7 techs, re-scored under other service standards and late penalties | ~8 min |
 | `.venv/bin/python -m scripts.exp7_robust` | Cheapest schedule meeting all standards in every scenario but the event day (needs exp3, exp6) | ~6 min |
+| `.venv/bin/python -m scripts.exp8_feeders` | FedEx feeder Caravans added back (they park at Signature): fixed schedules and cheapest schedule meeting all standards (needs exp3, exp6, exp7) | ~5 min |
 | `.venv/bin/python -m scripts.exp4_sensitivity` | Demand ±20%, event day, longer jet fueling, JSX, more variable days, weekend; re-optimised per scenario (needs exp3) | ~1 h |
 | `.venv/bin/python -m scripts.fig_schedules` / `fig_service_price` / `fig_diagrams` | Report figures | seconds |
 | `.venv/bin/python -m scripts.make_report_tables` | `results/report_tables.md` and `results/report_appendix.md` | seconds |
@@ -84,6 +85,7 @@ curl -L -o data/aircraft_db/aircraft-database-complete-2025-08.csv \
 .venv/bin/python -m scripts.join_aircraft_types departures
 .venv/bin/python -m scripts.build_profile data/koak_arrivals.csv     # results/data_profile*.json
 .venv/bin/python -m scripts.build_profile data/koak_departures.csv   # results/departure_profile*.json
+.venv/bin/python -m scripts.feeder_profile                           # results/feeder_profile.json (FedEx feeders, D-39)
 ```
 The profile values are copied into `config.yaml` by hand with a DATA source tag (DECISIONS D-26,
 D-30). OpenSky data must be cited (see the report's references) and not redistributed.

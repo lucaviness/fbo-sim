@@ -15,3 +15,21 @@
 \setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
 \renewcommand{\arraystretch}{1.15}
 \AtBeginEnvironment{longtable}{\small}
+% Title block: title, subtitle, authors, course/date with even, deliberate spacing.
+% (\subtitle is defined here so pandoc's own \providecommand version is not used.)
+\makeatletter
+\newcommand{\@subtitle}{}
+\newcommand{\subtitle}[1]{\renewcommand{\@subtitle}{#1}}
+\renewcommand{\maketitle}{%
+  \thispagestyle{plain}%
+  \begin{center}
+    {\fontsize{22}{26}\selectfont\bfseries \@title\par}
+    \vspace{0.55em}
+    {\large \@subtitle\par}
+    \vspace{1.6em}
+    {\normalsize \@author\par}
+    \vspace{0.35em}
+    {\small \@date\par}
+  \end{center}
+  \vspace{1.0em}}
+\makeatother

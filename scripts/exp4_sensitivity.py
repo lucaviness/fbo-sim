@@ -1,5 +1,5 @@
 """Experiment 4: sensitivity. For each scenario: (a) how the baseline and the Experiment-3 schedule
-hold up, on fresh replications with CIs; (b) the re-optimised schedule for that scenario
+hold up, on fresh replications with CIs; (b) the re-optimized schedule for that scenario
 (exact enumeration on REOPT_REPS search replications, then hold-out evaluation).
 Needs results/exp3_best.json (run exp3 first).
 Run:  .venv/bin/python -m scripts.exp4_sensitivity      (about 15-30 min on 8 cores; the event day dominates)
@@ -56,23 +56,23 @@ def main():
         _, b = enumerate_optimum(c, truck_options(c), n_reps=EVENT_DAY_REPS if name == "busy event day" else REOPT_REPS,
                                 weekend=weekend, log=lambda m: print(f"  {name}: {m}", flush=True))
         starts, trucks = b[0], b[1]
-        rows.append(ci_row("re-optimised", run_on_demands(c, fresh, staff_of(c, starts), trucks)) |
+        rows.append(ci_row("re-optimized", run_on_demands(c, fresh, staff_of(c, starts), trucks)) |
                     {"scenario": name, "schedule": label(starts), "jeta_trucks": trucks["JetA"],
                      "avgas_trucks": trucks["100LL"], "n_techs": sum(starts.values())})
-        print(f"{name}: re-optimised in {time.time() - t0:.0f} s -> {label(starts)} {trucks}", flush=True)
+        print(f"{name}: re-optimized in {time.time() - t0:.0f} s -> {label(starts)} {trucks}", flush=True)
         pd.DataFrame(rows).to_csv(out("exp4_sensitivity.csv"), index=False)
     df = pd.DataFrame(rows)
 
     P.style()
     names = [s[0] for s in scenarios(cfg)]
-    cases = ["baseline", "exp3 optimum", "re-optimised"]
+    cases = ["baseline", "exp3 optimum", "re-optimized"]
     for metric, hw, xlabel, fname, scale in [("on_time", "on_time_hw", "Departures on time, %", "exp4_on_time.png", 100),
                                              ("total_cost", "total_cost_hw", "Total cost, USD per day", "exp4_cost.png", 1)]:
         fig, ax = plt.subplots(figsize=(7, 4.6))
         for i, cs in enumerate(cases):
             d = df[df.case == cs].set_index("scenario").loc[names]
             y = [len(names) - 1 - k + (1 - i) * 0.22 for k in range(len(names))]
-            ax.errorbar(scale * d[metric], y, xerr=scale * d[hw], fmt="o", ms=5, color=P.SERIES[i], lw=1.5, capsize=0, label={"baseline": "Baseline", "exp3 optimum": "Cost optimum (base weekday)", "re-optimised": "Re-optimised for scenario"}[cs])
+            ax.errorbar(scale * d[metric], y, xerr=scale * d[hw], fmt="o", ms=5, color=P.SERIES[i], lw=1.5, capsize=0, label={"baseline": "Baseline", "exp3 optimum": "Cost optimum (base weekday)", "re-optimized": "Re-optimized for scenario"}[cs])
         if metric == "on_time":
             ax.axvline(100 * cfg.costs.target_on_time, color=P.MUTED, lw=1, ls="--")
             ax.text(100 * cfg.costs.target_on_time, len(names) - 0.4, " target 95%", fontsize=8, color=P.MUTED)

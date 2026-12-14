@@ -7,7 +7,7 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 from scripts.common import out
 from src import plotting as P
 
-BLUE, ORANGE, GREEN, AMBER = "#4d4d4d", "#4d4d4d", "#4d4d4d", "#a6a6a6"   # monochrome
+BLUE, ORANGE, GREEN, AMBER = P.SERIES[0], P.SERIES[0], P.SERIES[0], "#b8c2cf"   # work bars in the chart navy; deferred fuel light
 
 
 def box(ax, x, y, w, h, title, body="", color=None, fill=None):
@@ -93,7 +93,7 @@ def timelines():
     ax.text(-5, y + 0.3, "Tech waits\nat the spot", fontsize=6.9, color=P.INK, ha="center", va="bottom")
     tick(0, y, "Touchdown:\nno wait", P.INK)
     bar(2, 22, y, BLUE, "Park")
-    bar(25, 70, y, AMBER, "Quick-turn fuel")
+    bar(25, 70, y, ORANGE, "Quick-turn fuel")
 
     y = 0.6
     lane(y, "Piston,\nunannounced")
