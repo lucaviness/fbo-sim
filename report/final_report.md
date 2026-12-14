@@ -127,6 +127,9 @@ assumptions (Section 3).
 
 ## 3. Model and assumptions
 
+Figure 1 shows how the pieces of the model fit together, and Figure 2 the three kinds of work a
+technician does on the ramp. The rest of this section describes each piece and the assumptions behind it.
+
 ![How the simulation works. Arrivals and scheduled departures create jobs; the dispatcher assigns them to technicians and fuel trucks; every simulated day is scored on departures, arrival waits and cost.](../results/fig_model.pdf)
 
 ![Three kinds of work on the ramp (minutes, not to scale). A departure's jobs can be done any time between the request and the departure; a jet that calls ahead is met at the spot; an unannounced piston may wait, and its fuel can be deferred if the pilot did not ask for a quick turn.](../results/fig_timelines.pdf)
@@ -244,6 +247,14 @@ seven technicians once and re-scores the stored results under different standard
 Experiment 7 takes candidate schedules in order of cost and keeps the first one that meets all three
 standards in every scenario of Section 6.6 except the event day. Experiment 8 adds the FedEx feeder
 flights and repeats that search with them included.
+
+**Code and how to run it.** The code is in the submitted archive and at
+`github.com/lucaviness/fbo-sim`. The `README.md` there lists the setup (a Python virtual environment
+and `requirements.txt`) and one command per experiment. `python -m pytest -q` runs the validation
+tests, and `sh run_all.sh` regenerates every result, figure and table in this report, and the report
+itself, from fixed seeds. The raw OpenSky flight data is not included: OpenSky's terms do not allow
+redistributing it. Everything the experiments need from it is already summarized in `config.yaml`, so
+`run_all.sh` works without it; the README explains how to pull it again with one's own OpenSky account.
 
 ## 5. Validation
 

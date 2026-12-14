@@ -1,10 +1,11 @@
 # FBO ramp operations simulation (INDENG 174 course project)
 
 Luca Caviness and Patrick Yeh. Discrete-event simulation of line service (parking, fueling, towing)
-at a fixed-base operator on Oakland North Field, used to choose tech shift patterns and fuel-truck
-counts. Arrival volume, hourly pattern, class mix and daily variation come from OpenSky data
-(May-Oct 2026); **all other parameters are still ASSUMPTIONS** (see `config.yaml`), so results are
-provisional.
+at a fixed-base operator at Oakland Airport (OAK), used to choose technician shift patterns and
+fuel-truck counts. The report is `report/Staffing_the_Ramp_final.pdf`. Traffic volume, hourly
+pattern, class mix and daily variation come from OpenSky data (May-Oct 2026); fuel margins are
+published figures; every other parameter is a labeled assumption (see `config.yaml` and
+`DECISIONS.md`).
 
 ## Setup
 ```
@@ -21,7 +22,7 @@ Developed on Python 3.14, macOS. Run everything from the repo root.
 ## Experiments
 Everything at once, in dependency order (tests, experiments, figures, tables, report PDF):
 ```
-sh run_all.sh        # about 1-1.5 h on 10 cores; Experiment 4 is most of it
+sh run_all.sh        # about 1 h on 10 cores
 ```
 
 | Command | What it does | Runtime (10 cores) |
@@ -33,8 +34,8 @@ sh run_all.sh        # about 1-1.5 h on 10 cores; Experiment 4 is most of it
 | `.venv/bin/python -m scripts.exp6_service_price` | Every schedule up to 7 techs, re-scored under other service standards and late penalties | ~8 min |
 | `.venv/bin/python -m scripts.exp7_robust` | Cheapest schedule meeting all standards in every scenario but the event day (needs exp3, exp6) | ~6 min |
 | `.venv/bin/python -m scripts.exp8_feeders` | FedEx feeder Caravans added back (they park at Signature): fixed schedules and cheapest schedule meeting all standards (needs exp3, exp6, exp7) | ~5 min |
-| `.venv/bin/python -m scripts.exp4_sensitivity` | Demand ±20%, event day, longer jet fueling, JSX, more variable days, weekend; re-optimised per scenario (needs exp3) | ~1 h |
-| `.venv/bin/python -m scripts.fig_schedules` / `fig_service_price` / `fig_diagrams` | Report figures | seconds |
+| `.venv/bin/python -m scripts.exp4_sensitivity` | Demand ±20%, event day, longer jet fueling, JSX, more variable days, weekend; re-optimized per scenario except the event day (needs exp3) | ~25 min |
+| `.venv/bin/python -m scripts.fig_schedules` / `fig_service_price` / `fig_cost_vs_ontime` / `fig_hourly` / `fig_diagrams` | Report figures | seconds to ~1 min |
 | `.venv/bin/python -m scripts.anim_same_day` | Video clip: one busy afternoon, baseline vs recommended (needs `ffmpeg`, e.g. `brew install ffmpeg`) | about 3 min |
 | `.venv/bin/python -m scripts.make_report_tables` | `results/report_tables.md` and `results/report_appendix.md` | seconds |
 | `sh report/build.sh` | Report PDF via pandoc + XeLaTeX (needs pandoc, a TeX distribution and the Libertinus fonts) | ~2 s |
