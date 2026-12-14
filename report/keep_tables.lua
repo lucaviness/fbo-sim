@@ -8,7 +8,7 @@ end
 local function row_lines(row, ncol)
   local m = 1
   for _, cell in ipairs(row.cells) do
-    local width = 95 / ncol                       -- rough characters per column at \small
+    local width = 115 / ncol                       -- rough characters per column at \small
     local n = math.ceil(#cell_text(cell) / width)
     if n > m then m = n end
   end
@@ -21,7 +21,7 @@ function Table(tbl)
   local lines = 4                                  -- caption, rules, spacing
   for _, row in ipairs(tbl.head.rows) do lines = lines + row_lines(row, ncol) end
   for _, body in ipairs(tbl.bodies) do
-    for _, row in ipairs(body.body) do lines = lines + row_lines(row, ncol) * 1.05 end
+    for _, row in ipairs(body.body) do lines = lines + row_lines(row, ncol) end
   end
   local cap = pandoc.utils.stringify(tbl.caption.long or {})
   lines = lines + math.ceil(#cap / 110)

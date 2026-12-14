@@ -1,10 +1,16 @@
 \usepackage{needspace}
 % LaTeX setup for the final report (used by report/build.sh).
 \usepackage{float}
-\floatplacement{figure}{H}
+\floatplacement{figure}{htbp}
+% Figures may float a little so text fills the page instead of leaving gaps, but never past the
+% end of their section, and a page can be mostly figure.
+\usepackage[section]{placeins}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{2}\setcounter{totalnumber}{3}
 \usepackage[font=small,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=false]{caption}
 \usepackage{titlesec}
-\titleformat{\section}{\needspace{9\baselineskip}\normalfont\Large\bfseries}{\thesection}{0.7em}{}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{0.7em}{}
 \titleformat{\subsection}{\needspace{7\baselineskip}\normalfont\large\bfseries}{\thesubsection}{0.7em}{}
 \titlespacing*{\section}{0pt}{2.0em}{0.7em}
 \titlespacing*{\subsection}{0pt}{1.4em}{0.45em}

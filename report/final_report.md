@@ -341,6 +341,7 @@ that meet all three standards, and 453 six-technician schedules do (Figure 4).
 
 ![Every schedule and truck fleet evaluated in the search, on the 200 search days. Left: all of them; right: close-up of the red box. Each diagonal band is one headcount with one, two or three Jet-A trucks (each extra truck adds $150 a day). Within a band, labor and truck costs are fixed and only the start times differ, so cost falls as on-time share rises: each late departure adds a $200 penalty, about $60 per percentage point. Five-technician schedules reach 98% on time but none meets the piston standard; the open circles, all with six technicians, meet all three standards, and the cheapest of them is the recommended schedule.](../results/exp3_cost_vs_ontime.pdf)
 
+\needspace{14\baselineskip}
 The cheapest is **06:00, 07:00, 10:00, 13:00, 14:00 and 22:00, with one truck of each type**. On
 the hold-out days:
 
