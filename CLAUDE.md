@@ -21,8 +21,10 @@ matter more than sophistication. Explain choices in plain language.
 3. **Domain facts not to override without asking us:** two work streams (random arrivals needing
    10-15 min parking; scheduled departures with deadlines); fueling needs one tech AND one truck of
    the right fuel type; headline metric is the share of departures with all jobs done by departure
-   time, and 90% of arrivals must be met within 5 minutes (D-33); arrivals do not abandon; techs
-   work fixed 8-hour shifts; jets call ahead, piston fuel may be a quick turn or deferred (D-31, D-32).
+   time (target 95%), and arrivals are met quickly: 90% within 5 minutes if called ahead, within 10
+   minutes if not (tiered target, D-33); arrivals do not abandon; techs work fixed 8-hour shifts; jets
+   call ahead, piston fuel may be a quick turn or deferred (D-31, D-32); piston fuel at the old
+   T-hangars adds drive time (D-34); arrival waiting is costed by the fuel margin at stake (D-35).
 4. **Validation before experiments.** `python -m pytest -q` must pass before any experiment result
    is trusted or committed.
 5. **Every number in the report is regenerable.** Change code or config -> rerun the affected
@@ -43,7 +45,9 @@ matter more than sophistication. Explain choices in plain language.
 
 ## Current state
 - Arrival and departure volume, hourly shapes, class mix and daily variation are DATA (OpenSky,
-  May-Oct 2026; see DECISIONS D-24 to D-30). Everything else is still ASSUMPTION; results are provisional.
+  May-Oct 2026; see DECISIONS D-24 to D-30). Fuel margins are PUBLISHED (D-35). Everything else is
+  ASSUMPTION. Final model: D-31 to D-38 (call-ahead, quick turn, old Ts, tiered target, margin-weighted
+  wait cost, EDF with a 60-minute arrival allowance). `sh run_all.sh` regenerates every result.
 - Raw flight data lives in `data/` (git-ignored; do not commit or redistribute it). OpenSky API
   credentials stay outside the repo.
 - Open decisions are listed in the GitHub issues and flagged in `DECISIONS.md` (D-06, D-14, D-15, D-25).

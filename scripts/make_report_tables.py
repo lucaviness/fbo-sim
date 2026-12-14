@@ -1,7 +1,10 @@
 """Turn the results CSVs into the markdown tables used in report/final_report.md.
 Run after the experiments:  .venv/bin/python -m scripts.make_report_tables
-Writes results/report_tables.md (paste/refresh the tables in the report from this file)."""
+Writes results/report_tables.md (paste/refresh the tables in the report from this file) and
+results/report_appendix.md (Appendix A parameter table from config.yaml, Appendix B dispatch-allowance sweep)."""
 import os
+
+import yaml
 
 import pandas as pd
 
@@ -65,17 +68,64 @@ def main():
     t["cost vs baseline $/day"] = [f"{m:.0f} ± {h:.0f}" if pd.notna(m) else "" for m, h in zip(e3.cost_minus_baseline, e3.cost_minus_baseline_hw)]
     parts.append(md("T12. Ten cheapest feasible schedules, re-run on 200 hold-out days", t))
     parts.append(md("T13. Best shift pattern for each truck fleet (search replications)", pd.read_csv(out("exp3_best_by_fleet.csv")).round(3)))
-    parts.append(md("T14. Optimum under each dispatch rule (hold-out days)", service_table(pd.read_csv(out("exp3_rule_comparison.csv")), ["case", "jeta_trucks", "avgas_trucks"])))
+    if os.path.exists(out("exp3_rule_comparison.csv")):
+        parts.append(md("T14. Optimum under each dispatch rule (hold-out days)", service_table(pd.read_csv(out("exp3_rule_comparison.csv")), ["case", "jeta_trucks", "avgas_trucks"])))
 
     if os.path.exists(out("exp4_sensitivity.csv")):
         e4 = pd.read_csv(out("exp4_sensitivity.csv"))
         parts.append(md("T15. Sensitivity (200 hold-out days per scenario)", service_table(e4, ["scenario", "case", "schedule", "jeta_trucks"])))
-    if os.path.exists(out("exp4b_robust.csv")):
-        e = pd.read_csv(out("exp4b_robust.csv"))
-        parts.append(md("T16. Fixed schedules across scenarios (200 hold-out days)", service_table(e, ["scenario", "case", "schedule", "jeta_trucks"])))
+    e5 = pd.read_csv(out("exp5_dispatch.csv"))
+    e5 = e5[e5.pick == "optimum"]
+    t = e5[["case", "schedule", "n_techs", "jeta_trucks"]].copy()
+    t["on time %"] = pm(e5, "on_time", 100, 1); t["pistons P90 wait min"] = pm(e5, "p90_wait_unannounced", 1, 1)
+    t["total cost $/day"] = pm(e5, "total_cost", 1, 0)
+    t["vs EDF 15"] = [f"{m:.0f} ± {h:.0f}" for m, h in zip(e5.cost_minus_edf15_opt, e5.cost_minus_edf15_opt_hw)]
+    parts.append(md("T16. Each dispatch rule with its own optimal schedule (Experiment 5, hold-out days)", t))
+    e6 = pd.read_csv(out("exp6_service_price.csv"))
+    parts.append(md("T17. Price of service (Experiment 6, hold-out days)", e6[["grid", "on_time_target", "wait_target", "penalty", "schedule", "n_techs", "jeta_trucks", "on_time", "p90_wait_called", "p90_wait_unannounced", "total_cost", "total_cost_hw"]].round(3)))
+    e7 = pd.read_csv(out("exp7_robust.csv"))
+    t = e7[["scenario", "case", "schedule"]].copy()
+    t["on time %"] = pm(e7, "on_time", 100, 1); t["jets P90 min"] = e7.p90_wait_called.round(1)
+    t["pistons P90 min"] = e7.p90_wait_unannounced.round(1); t["total cost $/day"] = pm(e7, "total_cost", 1, 0)
+    parts.append(md("T18. Fixed schedules across scenarios (Experiment 7, hold-out days)", t))
     with open(out("report_tables.md"), "w") as f:
         f.write("\n".join(parts))
     print("wrote", out("report_tables.md"))
+    write_appendix(sw)
+
+
+def _fmt(v):
+    if isinstance(v, dict):
+        return ", ".join(f"{k}: {_fmt(x)}" for k, x in v.items())
+    if isinstance(v, list):
+        return "[" + ", ".join(_fmt(x) for x in v) + "]" if len(v) <= 6 else f"{len(v)} values (hourly profile)"
+    return str(v)
+
+
+def write_appendix(sw):
+    cfg = yaml.safe_load(open("config.yaml"))
+    rows = []
+    for sec, params in cfg.items():
+        for name, p in params.items():
+            if not isinstance(p, dict) or "value" not in p:
+                continue
+            src = str(p.get("source", ""))
+            tag = src.split(":")[0].split(" ")[0]
+            rows.append(f"| {sec}.{name.replace('_', '\\_')} | {_fmt(p['value'])} | {p.get('units', '')} | {tag} |")
+    a = ["## Appendix A. Parameters {.unnumbered}", "",
+         "Every parameter in `config.yaml`, with its source tag. The full source notes (data files, citations and",
+         "the `DECISIONS.md` entry behind each assumption) are in the file itself.", "",
+         "| Parameter | Value | Units | Source |", "|:----------------------------------|:-----------------|:------------------------------------|:-----------|", *rows, "",
+         "Table: Model parameters (`config.yaml`).", "",
+         "## Appendix B. Dispatch allowance on the baseline schedule {.unnumbered}", "",
+         "| Rule | On time % | Arrival wait, mean (min) | Arrival wait, P90 (min) | Total cost $/day |", "|:------------------------------|:-----------|:-----------|:-----------|:-----------|"]
+    for _, r in sw.iterrows():
+        name = r.case.replace("edf_fcfs, arrival slack", "EDF, arrivals due").replace(" min", " min after landing") if r.case != "fcfs" else "First come, first served"
+        a.append(f"| {name} | {100 * r.on_time:.1f} ± {100 * r.on_time_hw:.1f} | {r.mean_wait:.2f} | {r.p90_wait:.1f} | {r.total_cost:,.0f} ± {r.total_cost_hw:.0f} |")
+    a += ["", "Table: EDF with different allowances for unannounced arrivals, and first come first served, on the baseline schedule (200 days, `results/exp1_edf_slack_sweep.csv`).", ""]
+    with open(out("report_appendix.md"), "w") as f:
+        f.write("\n".join(a).replace("|  |", "| |"))
+    print("wrote", out("report_appendix.md"))
 
 
 if __name__ == "__main__":

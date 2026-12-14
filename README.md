@@ -15,20 +15,30 @@ Developed on Python 3.14, macOS. Run everything from the repo root.
 
 ## Validation (run first)
 ```
-.venv/bin/python -m pytest -q        # 22 tests, about 15 s
+.venv/bin/python -m pytest -q        # 31 tests, about 10 s
 ```
 
 ## Experiments
+Everything at once, in dependency order (tests, experiments, figures, tables, report PDF):
+```
+sh run_all.sh        # about 1-1.5 h on 10 cores; Experiment 4 is most of it
+```
+
 | Command | What it does | Runtime (10 cores) |
 |---|---|---|
-| `.venv/bin/python -m scripts.exp1_baseline` | Baseline schedule, all metrics with 95% CIs, dispatch rules, sample size, CRN demo | ~10 s |
-| `.venv/bin/python -m scripts.exp2_sipp` | SIPP and lagged SIPP staffing vs. simulation | ~5 s |
-| `.venv/bin/python -m scripts.exp3_shift_opt` | Minimum-cost shift pattern and truck fleet | ~15 s |
-| `.venv/bin/python -m scripts.exp4_sensitivity` | Demand ±20%, event day, longer jet fueling, JSX, more variable days, weekend | ~25 min (the event day takes 18) |
-| `.venv/bin/python -m scripts.exp4b_robust` | Three fixed schedules (baseline, exp3 optimum, staggered five) across all exp4 scenarios | ~5 s |
+| `.venv/bin/python -m scripts.exp1_baseline` | Baseline schedule, all metrics with 95% CIs, dispatch rules, EDF allowance sweep, sample size, CRN demo | ~10 s |
+| `.venv/bin/python -m scripts.exp2_sipp` | SIPP and lagged SIPP staffing vs. simulation; 4x-longer-jobs what-if | ~5 s |
+| `.venv/bin/python -m scripts.exp3_shift_opt` | Exact minimum-cost shift pattern and truck fleet, top 10 on hold-out days | ~2.5 min |
+| `.venv/bin/python -m scripts.exp5_dispatch` | Shift search repeated for each dispatch rule (EDF 15/30/60 min, FCFS) | ~10 min |
+| `.venv/bin/python -m scripts.exp6_service_price` | Every schedule up to 7 techs, re-scored under other service standards and late penalties | ~8 min |
+| `.venv/bin/python -m scripts.exp7_robust` | Cheapest schedule meeting all standards in every scenario but the event day (needs exp3, exp6) | ~6 min |
+| `.venv/bin/python -m scripts.exp4_sensitivity` | Demand ±20%, event day, longer jet fueling, JSX, more variable days, weekend; re-optimised per scenario (needs exp3) | ~1 h |
+| `.venv/bin/python -m scripts.fig_schedules` / `fig_service_price` / `fig_diagrams` | Report figures | seconds |
+| `.venv/bin/python -m scripts.make_report_tables` | `results/report_tables.md` and `results/report_appendix.md` | seconds |
+| `sh report/build.sh` | Report PDF via pandoc + XeLaTeX (needs pandoc, a TeX distribution and the Libertinus fonts) | ~2 s |
 
-Run exp3 before exp4 (exp4 reads `results/exp3_best.json`). Every script writes CSVs and PNGs to
-`results/`; every number in `report/final_report.md` comes from those files.
+Every script writes CSVs, PNGs (300 dpi) and vector PDFs to `results/`; every number in
+`report/final_report.md` comes from those files.
 
 ## Seeds and reproducibility
 - `run.master_seed` = 174 in `config.yaml`. Replication `r` uses `numpy.random.SeedSequence([174, r])`,
