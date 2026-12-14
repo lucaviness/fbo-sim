@@ -1,385 +1,399 @@
 # Video script: Staffing the Ramp (10 minutes, hard cap)
 
 INDENG 174 final video, due Wed Dec 16, 2026, 11:00 PM PT. Luca Caviness and Patrick Yeh.
-PowerPoint slides in Berkeley colors, recorded with a webcam inset, plus one short terminal clip.
 
-## Status (13 Dec 2026)
+- **Slides:** `slides/Staffing_the_Ramp_video.pptx` (17 slides, Berkeley colors). The narration
+  below is also in each slide's speaker notes, so you can read it from Presenter View while recording.
+- **Rebuild the deck** after editing this file:
+  `NODE_PATH=<folder with pptxgenjs installed>/node_modules node report/video/build_deck.js`, then
+  `zip -dq slides/Staffing_the_Ramp_video.pptx '*/'` (removes empty folder entries that cloud
+  drives dislike). The build reads the narration from this file, slide 8's data from
+  `results/exp1_hourly.csv`, and the photos and figures from `report/video/assets/`. Rebuilding
+  replaces the deck, so add the photos and the simulation clip after the last rebuild.
+- **Source of truth:** `report/Staffing_the_Ramp_final.pdf` as of 13 Dec 2026, 17:42. Every number
+  below comes from it. If Luca rebuilds the PDF, check the numbers again.
+
+## Status
 
 | Part | State |
 |---|---|
-| Structure, timing, slide plan, photos, design | Done (this file) |
-| Model, data, methods, validation narration | Done; follows Luca's model changes D-31 to D-38 |
-| Challenges, takeaways, class fit (segment 14) | **Drafted by Claude at Patrick's request. Both of us must read it, reword it in our own voice and agree to it.** CLAUDE.md rule 7 says these sections are ours; this draft only uses facts already recorded in `DECISIONS.md`, the commit history and the lecture slides. |
-| Luca's waiting story (segment 2) | **Luca to supply.** The placeholder text is taken from his paragraph in `report/final_report.md`. |
-| Results narration (segments 8–13) | **Waiting for Luca's full rerun.** The model changed on 13 Dec (D-31 to D-38). Only Experiment 5 has been rerun; Experiments 1–4, 6 and 7 still hold old-model numbers. Every `[RERUN: ...]` names the file the number comes from. |
-| Naming the FBOs | **Waiting for Luca.** His motivation paragraph names Kaiser Air and Signature. Until he confirms, the script names them nowhere. |
+| Segments 1–14 | Match the final PDF. |
+| Segment 2 (Luca's story) | Taken from the PDF's motivation paragraph. **Luca: say it in your own words.** It names Kaiser Air and Signature, as the PDF does. |
+| Segments 15–16 (challenges, takeaways, class fit) | **Drafted by Claude at Patrick's request; CLAUDE.md rule 7 says these are ours.** Built only from facts in `DECISIONS.md`, the commit history and the lecture slides. Both of us must reword and agree before filming. The PDF's own Section 9 is still empty. |
+| Sensitivity (segment 13) | Uses PDF Table 5 (Experiment 7). The PDF's Section 6.6 text above that table is still marked pending. |
+| Figures 3, 4, 5 in the PDF | **Missing from the PDF**: only their captions print, because `exp1_hourly_service.pdf`, `exp3_cost_vs_ontime.pdf` and `fig_schedules.pdf` are not in `results/`. Luca needs to regenerate them and rebuild. |
+| Figure 3 PNG | `results/exp1_hourly_service.png` cuts the late-departure axis off at 6% (the 16:00 hour is 10.4%). Slide 8 draws both panels natively from `results/exp1_hourly.csv` instead. |
+| Figure 5 PNG | `results/fig_schedules.png` is the old four-technician version, so slide 11 draws the shifts natively from PDF Table 3. |
+| PDF inconsistency | The executive summary says five technicians suffice "if pistons could wait 15 to 20 minutes"; Section 6.4 and Figure 6 say a 15-minute standard needs six. The script follows Section 6.4 (20 minutes). Luca should fix the summary. |
 
 ## Production decisions
 
-- **Slides:** PowerPoint, 16:9, Berkeley styling (see "Slide design").
-- **Speakers:** alternate, as marked on each segment.
-- **Webcam:** whoever is speaking appears in a webcam inset in the bottom-right corner (see "Recording").
-- **Test clip:** yes, in segment 7.
-- **Closing slide:** shows the repository link.
-- **AI-use note:** not needed in the video (it is in the report).
-- **Length:** hard cap 10:00. The spoken parts are budgeted at about **9:15**, which leaves about
-  45 seconds for slide changes and pauses. Narration is written for about 140 words per minute. Time
-  a full read-through once the `[RERUN]` and `[LUCA]` parts are filled in.
+PowerPoint with Berkeley styling · alternating speakers · webcam inset of whoever is speaking, bottom
+right · simulation clip on slide 7 (one simulated afternoon; it replaced the terminal recording of `pytest`) · repository link on the closing slide · no AI-use note in the video ·
+**hard cap 10:00**.
 
 ## Timing
 
-| # | Segment | Speaker | Time | Ends at |
-|---|---|---|---|---|
-| 1 | Title and hook | Patrick | 0:20 | 0:20 |
-| 2 | Why this problem | Luca | 0:40 | 1:00 |
-| 3 | The system and the decision | Patrick | 0:50 | 1:50 |
-| 4 | Data | Luca | 0:45 | 2:35 |
-| 5 | What the ramp taught the model | Patrick | 0:45 | 3:20 |
-| 6 | Course methods | Luca | 0:50 | 4:10 |
-| 7 | Validation (with test clip) | Patrick | 0:30 | 4:40 |
-| 8 | Baseline | Luca | 0:30 | 5:10 |
-| 9 | Dispatch rule and SIPP | Patrick | 0:40 | 5:50 |
-| 10 | Cheapest schedule that meets the targets | Luca | 0:50 | 6:40 |
-| 11 | The price of service | Patrick | 0:35 | 7:15 |
-| 12 | Sensitivity and a robust schedule | Luca | 0:45 | 8:00 |
-| 13 | Recommendation and limits | Patrick | 0:35 | 8:35 |
-| 14 | Challenges, takeaways, class fit | both | 1:05 | 9:40 |
-| 15 | Close | Luca | 0:15 | 9:55 |
+Narration is about 1,260 words: roughly 9:00 at 140 words per minute. The budgets below add up to
+9:22, which leaves about 20 seconds for slide changes and pauses; the last 38 seconds are the margin
+to the cap. If your rehearsal runs over 9:15, cut before recording (see step 1.3 below).
 
-The budgets add up to 9:55, which includes the pauses; at 140 words per minute the narration itself
-takes about 9:15.
+| # | Slide | Speaker | Time | Ends at |
+|---|---|---|---|---|
+| 1 | Title | Patrick | 0:20 | 0:20 |
+| 2 | Luca waited 30 minutes for a fuel truck | Luca | 0:35 | 0:55 |
+| 3 | Two kinds of work share the same people and trucks | Patrick | 0:40 | 1:35 |
+| 4 | Six months of flight data set the traffic | Luca | 0:35 | 2:10 |
+| 5 | The model follows how the ramp really works | Patrick | 0:35 | 2:45 |
+| 6 | Every course method is written by hand | Luca | 0:40 | 3:25 |
+| 7 | The simulator plays out every job, and 31 tests check it | Patrick | 0:30 | 3:55 |
+| 8 | Today's schedule leaves pistons waiting in the afternoon | Luca | 0:35 | 4:30 |
+| 9 | The dispatch rule is a free lever | Patrick | 0:30 | 5:00 |
+| 10 | When shifts start matters more than how many | Luca | 0:35 | 5:35 |
+| 11 | Six technicians, never more than four at once | Patrick | 0:40 | 6:15 |
+| 12 | How fast pistons must be met sets the headcount | Luca | 0:45 | 7:00 |
+| 13 | It holds in most bad weeks, not on event days | Patrick | 0:35 | 7:35 |
+| 14 | What we would tell a line manager | Luca | 0:35 | 8:10 |
+| 15 | Three things were hard | Patrick | 0:25 | 8:35 |
+| 16 | What we learned, and where it came from | Luca | 0:35 | 9:10 |
+| 17 | Thank you | Luca | 0:12 | 9:22 |
 
 ---
 
 ## Segments
 
-### 1. Title and hook (0:00–0:20) · Patrick
+### 1. Title (0:00–0:20) · Patrick
 
-**Slide:** title "Staffing the Ramp", subtitle "A simulation of FBO line service at Oakland North
-Field". "INDENG 174 · Luca Caviness and Patrick Yeh · December 2026". Background or right half:
-**team photo [TEAM SUPPLIES]**.
+**Slide:** title, names, course. Team photo on the right (we supply it).
 
-**Narration:**
-> Hi, we're Patrick and Luca. Recently Luca waited half an hour on the ramp at Oakland for a fuel
-> truck. Our project asks how a fixed-base operator, or FBO, should schedule its line technicians and
-> fuel trucks so that happens less, and we answer it with a simulation built on six months of real
-> flight data.
+> Hi, I'm Patrick, and this is Luca. Our project asks how a fixed-base operator, or FBO, on Oakland's
+> North Field should schedule its line technicians and fuel trucks. We answer it with a simulation
+> built on six months of real flight data.
 
-### 2. Why this problem (0:20–1:00) · Luca
+### 2. Luca waited 30 minutes for a fuel truck (0:20–0:55) · Luca
 
-**Slide:** **Luca's plane and Luca in the cockpit [TEAM SUPPLIES]**. One line: "Users: FBO line
-managers. Felt by: pilots on the ramp."
+**Slide:** two photos (we supply them): Luca's plane, Luca in the cockpit. Right: who uses the answer
+(FBO line managers) and who feels it (pilots on the ramp).
 
-**Narration:** `[LUCA: replace with your own story. Placeholder drafted from your paragraph in final_report.md:]`
-> I've been flying for five years and recently earned my instrument rating. I fly small four-seat
-> planes out of North Field, the general-aviation side of Oakland Airport. There's no self-serve
-> fuel there: a truck from one of the FBOs brings it. Last week, around 6 PM, when fewer technicians
-> were on duty, I waited 30 minutes for that truck. The people who would use our answer are FBO line
-> managers, who decide when technicians work and how many trucks to run. Pilots like me would notice
-> it as less time waiting.
+> I fly small four-seat planes out of North Field, and depending on the plane I call either Kaiser
+> Air or Signature for fuel. There's no self-serve fuel at Oakland, so a truck has to come to you.
+> Last week, around 6 PM, when fewer technicians were on duty, I waited 30 minutes for one. The
+> people who would use our answer are FBO line managers, who decide when technicians work and how
+> many trucks to run.
 
-### 3. The system and the decision (1:00–1:50) · Patrick
+### 3. Two kinds of work share the same people and trucks (0:55–1:35) · Patrick
 
-**Slide:** three photos in a row, each with a caption, all feeding one box labelled
-"Technicians (8-hour shifts) + fuel trucks (Jet-A, 100LL)":
-- "Arrivals: meet and park" (photo S2, marshaller)
-- "Fuel: a tech AND a truck" (photo S3, fueling from a truck)
-- "Departures: fuel or tow before the deadline" (photo S5, tow)
+**Slide:** three photos with captions (meet and park; fuel needs a tech and a truck; fuel or tow
+before departure), and the three standards along the bottom.
 
-Bottom strip: "Targets: 95% of departures on time · 90% of called-ahead arrivals met within 5 min ·
-90% of unannounced arrivals within 10 min".
-
-**Narration:**
-> An FBO parks, fuels and tows private and business aircraft. Its line technicians have two kinds of
-> work. Arriving aircraft land at random and need someone to meet them and park them. Departing
-> aircraft ask ahead for fuel or a tow, and that work has a hard deadline: the departure time.
-> Fueling also needs a truck with the right fuel, Jet-A or avgas, at the same moment as a technician.
->
-> The decision is how many technicians to start on each 8-hour shift and how many trucks to run, at
-> the lowest cost, while 95 percent of departures leave on time and arriving aircraft are met
+> An FBO's line technicians do two kinds of work. Arriving aircraft land at random and need someone
+> to meet and park them. Departing aircraft ask ahead for fuel or a tow, and that work has a hard
+> deadline: the departure time. Fueling also needs a truck with the right fuel at the same moment as
+> a technician. We choose when each 8-hour shift starts and how many trucks to run, at the lowest
+> cost that meets three standards: 95 percent of departures on time, and arriving aircraft met
 > quickly.
 
-### 4. Data (1:50–2:35) · Luca
+### 4. Six months of flight data set the traffic (1:35–2:10) · Luca
 
-**Slide:** left, photo S1 (aerial of KOAK) with two labels added: "North Field (general aviation)"
-on the two parallel runways in the middle, "South Field (airlines, cargo)" on the long runway on
-the right. Right, the funnel: "≈ 71,000 flights at KOAK, May–Oct 2026 (OpenSky)" → "drop airline,
-cargo, helicopters, JSX" → "≈ 59 GA and business arrivals per weekday". Callout: "Daily counts:
-variance = 1.59 × mean".
+**Slide:** aerial photo of the airport with North Field and South Field labelled; the filtering steps
+(about 71,000 flights → 10,738 GA and business arrivals → about 29 a weekday for our FBO); the
+variance-to-mean ratio 1.59.
 
-**Narration:**
-> Our data comes from the OpenSky Network, which collects the ADS-B signals aircraft broadcast. We
-> pulled six months of flights at Oakland and dropped airline and cargo traffic, which uses South
-> Field. That leaves about 59 private and business arrivals on a weekday; we assume our FBO gets half.
-> The data gives us the hourly pattern and the aircraft mix. It also showed that daily counts vary
-> more than a Poisson process allows, so each simulated day gets its own random busyness factor.
+> The traffic comes from the OpenSky Network, which records the signals aircraft broadcast. We
+> pulled six months of flights at Oakland and dropped the airline and cargo traffic, which uses South
+> Field. That leaves about 59 private and business arrivals a weekday on North Field, and we assume
+> our FBO gets half. Daily counts vary more than a Poisson process allows, so each simulated day gets
+> its own random busyness factor.
 
-### 5. What the ramp taught the model (2:35–3:20) · Patrick
+### 5. The model follows how the ramp really works (2:10–2:45) · Patrick
 
-**Slide:** `results/fig_timelines.png` (Luca's job-timeline diagram), with four short labels:
-"Jets call ahead → tech waits at the spot", "Piston fuel: quick turn or later truck run",
-"Old T-hangars: 10-min drive each way", "Wait cost weighted by fuel margin".
+**Slide:** PDF Figure 2 (job timelines) with four short notes beside it.
 
-**Narration:**
-> After the draft, we rebuilt the model around how the ramp really works, from Luca's experience as a
-> customer there. Jets always call ahead, so a technician walks out and is waiting when they land.
-> Small planes arrive unannounced, and their pilots can ask for fuel right away or let it come on a
-> later truck run. Some small planes live at old hangars ten minutes' drive away. And because a jet
-> buys far more fuel, a minute of a jet's waiting costs more than a minute of a Cessna's.
+> Then we built in how the ramp actually works, from Luca's experience there. Jets call ahead, so a
+> technician is already waiting at the spot when they land. Small planes arrive unannounced. Their
+> pilots can ask for a quick turn or let the fuel come within two hours, and some are parked at the
+> old T-hangars, a ten-minute drive away. And a jet's waiting minute costs more than a Cessna's,
+> because far more fuel profit is at stake.
 
-### 6. Course methods (3:20–4:10) · Luca
+### 6. Every course method is written by hand (2:45–3:25) · Luca
 
-**Slide:** four boxes, each labelled with its file and lecture:
-- "Thinning: time-varying arrivals" (`src/arrivals.py`, Lectures 9–10)
-- "Inversion: exponential, uniform, lead times" (`src/variates.py`, Lectures 4–5)
-- "Acceptance–rejection: gallons from a truncated gamma" (`src/variates.py`, Lectures 8–9)
-- "Event-list simulation" (`src/simulator.py`, Lecture 12)
+**Slide:** four cards (thinning, inversion, acceptance–rejection, event list), each with its file and
+lecture; common random numbers on the side.
 
-Footer: "All written by hand. NumPy supplies only Uniform(0,1) numbers."
-
-**Narration:**
 > Every course method is written by hand. Arrivals come from thinning: draw candidates at the peak
-> rate and keep each one with probability lambda of t over lambda max. Service and lead times use
-> inversion. Fuel quantities follow a truncated gamma with no closed-form inverse, so we use
-> acceptance–rejection. The simulator is an event list, and a dispatcher hands the most urgent job to
-> the next free technician; a fuel job starts only if a matching truck is free. All of a day's
-> randomness is drawn before staffing is known, so every schedule faces exactly the same days:
-> common random numbers.
+> rate and keep each with probability lambda of t over lambda max. Lead times and service times use
+> inversion. Fuel amounts follow a truncated gamma, which has no closed-form inverse, so we use
+> acceptance-rejection. An event list drives the simulation, and a dispatcher gives each free
+> technician the job with the earliest deadline. Each day's randomness is drawn before staffing is
+> known, so every schedule faces the same days.
 
-### 7. Validation (4:10–4:40) · Patrick
+### 7. The simulator plays out every job, and 31 tests check it (3:25–3:55) · Patrick
 
-**Slide:** checklist: "Thinning matches ∫λ(t) in all 24 hours" · "K-S and chi-square tests on every
-generator" · "M/M/k matches Erlang C" · "Little's law" · "Call-ahead and reservation logic" ·
-"`[RERUN: test count]` tests pass".
+**Slide:** the simulation clip fills the left (`report/video/slide07_sim_clip.mp4`, 30 seconds; see
+"How to film it", step 2); the six kinds of check are listed on the right. The clip replays 13:00 to
+15:00 of one hold-out weekday on the recommended schedule, from the simulator's own start and finish
+times: aircraft landing, techs and trucks going out, a ring filling as each job runs, the dispatcher's
+waiting list in deadline order, and a running tally (3 of 3 departures on time, 3 of 3 called-ahead
+aircraft met at the spot, longest unannounced wait 8 minutes).
 
-**Screen clip (about 8 seconds):** cut to the terminal in the repo running
-`.venv/bin/python -m pytest -q`, ending on "`N` passed". Luca's branch currently has 28 tests;
-use whatever the final count is. Recreate `.venv` first (README → Setup).
+> Here's one simulated afternoon on our recommended schedule. Aircraft land at random, jets call ahead
+> so a tech is already waiting, and departures need fuel or a tow by a deadline. A free tech always
+> takes the waiting job that's due soonest. Before trusting days like this, we check the model against
+> exact answers: reduced to an M/M/k queue, it matches Erlang C, and all 31 tests pass.
 
-**Narration:**
-> Before trusting any result, we test the model against things we can compute exactly. Thinning
-> reproduces the expected count in every hour, every generator passes a goodness-of-fit test, and
-> reduced to a plain M/M/k queue, the simulator matches the Erlang C formulas. The whole suite runs
-> before every experiment.
+### 8. Today's schedule leaves pistons waiting in the afternoon (3:55–4:30) · Luca
 
-### 8. Baseline (4:40–5:10) · Luca
+**Slide:** PDF Figure 3 (baseline by hour) and three numbers: 96.1% on time, one piston in ten waits
+more than 24.6 minutes, technicians busy 41% of the time.
 
-**Slide:** `[RERUN: results/exp1_staffing_vs_load.png]` (techs on shift against offered work by
-hour), with three numbers: on-time %, technician utilisation, cost per day
-(`results/exp1_baseline_metrics.csv`).
+> We don't know the FBO's real schedule, so our baseline is a plausible one: two technicians at 6 AM,
+> two at 2 PM and one overnight, with two Jet-A trucks. It gets 96 percent of departures out on time
+> and meets jets at the spot. But one piston in ten waits more than 24 minutes to be parked. The
+> trouble is all in the afternoon, when the same two people face the peak.
 
-**Narration:** `[RERUN: confirm the baseline schedule in config.yaml and fill in from exp1]`
-> We start from an assumed baseline: two technicians at 6 AM, two at 2 PM and one overnight. On 200
-> simulated weekdays it gets [RERUN] percent of departures out on time, but technicians are busy only
-> [RERUN] percent of the time. [RERUN: one sentence on where it falls short, e.g. which arrival target
-> it misses and at what hours, from `results/exp1_hourly.csv`.]
+### 9. The dispatch rule is a free lever (4:30–5:00) · Patrick
 
-### 9. Dispatch rule and SIPP (5:10–5:50) · Patrick
+**Slide:** PDF Table 2 (each dispatch rule with its own best schedule) and the saving, $39 ± 15 a day;
+below it, PDF Appendix B as two small charts (on today's schedule a longer allowance cuts late
+departures and lengthens piston waits; 15 to 60 minutes saves $152 a day); why it works on the right.
 
-**Slide:** left, a small table from `results/exp5_dispatch.csv` (already rerun on the new model;
-hold-out days):
+> Which job should a free technician take first? We ran the full schedule search once for each rule.
+> The best one treats a newly landed piston as due an hour after landing, so departure work can go
+> first. It gets the most departures out on time, saves 39 dollars a day, plus or minus 15, and
+> pistons still meet their standard. It costs nothing to change.
 
-| Rule | On time | Cost/day |
-|---|---|---|
-| Deadline first, arrival slack 15 min | 98.2% | $2,522 |
-| Deadline first, arrival slack 60 min (chosen, D-38) | 98.9% | $2,483 |
-| First come, first served | 98.4% | $2,517 |
+### 10. When shifts start matters more than how many (5:00–5:35) · Luca
 
-Right, `[RERUN: results/exp2a_sipp_vs_sim.png]` with SIPP's technician-hours and cost.
+**Slide:** PDF Figure 4 (every evaluated schedule, cost against on-time share) and three facts:
+four technicians range from 51% to 92% on time; 10,875 combinations searched; six is the fewest that
+meets all three standards.
 
-**Narration:**
-> Which job should a free technician take first? We searched for the best schedule under four rules.
-> The winner treats an unannounced arrival as due an hour after it lands and does all work in deadline
-> order. It is 39 dollars a day cheaper than a 15-minute deadline, plus or minus 15, on the same days.
-> We also tried the textbook shortcut, SIPP, which staffs each hour as its own queue.
-> [RERUN: one sentence on how SIPP compares, from `results/exp2_requirements.csv` and
-> `results/exp2a_metrics.csv`.]
+> Next we searched every shift pattern with up to six technicians and up to three Jet-A trucks, almost
+> eleven thousand combinations, all on the same 200 days. A cost bound proves seven can't win, so this
+> is the exact optimum for those days. Headcount alone decides little: four technicians get anywhere
+> from 51 to 92 percent on time, depending only on when they start. Six is the fewest that meets every
+> standard.
 
-### 10. Cheapest schedule that meets the targets (5:50–6:40) · Luca
+### 11. Six technicians, never more than four at once (5:35–6:15) · Patrick
 
-**Slide A:** `[RERUN: results/exp3_cost_vs_ontime.png]` (every evaluated schedule, cost against
-on-time share).
-**Slide B:** `[RERUN: results/fig_schedules.png]` (optimum against baseline staffing over the day),
-plus the optimum's hold-out numbers from `results/exp3_top10_holdout.csv`.
+**Slide:** the baseline and recommended shifts drawn as bars over the day, and the hold-out numbers
+(PDF Table 3): 98.9% on time against 96.6%, piston wait 7.3 minutes against 22.9, $61 ± 41 a day more.
 
-**Narration:** `[RERUN: fill from exp3. Experiment 5 currently gives the six-tech schedule below; confirm it.]`
-> We searched every shift pattern and truck fleet, and used a cost lower bound to stop once adding
-> technicians could no longer win, so the result is the exact optimum for the sampled days.
->
-> [Slide A] No schedule with five or fewer technicians meets both targets.
->
-> [Slide B] The cheapest has six technicians, starting at 6, 7, 10, 1 PM, 2 PM and 10 PM, with one
-> truck of each fuel. A search winner looks better on the days it was picked from, so we re-ran it on
-> 200 fresh days: [RERUN] percent on time at [RERUN] dollars a day.
+> The cheapest schedule starts six technicians at 6, 7, 10, 1 PM, 2 PM and 10 PM, with one truck of
+> each fuel. The overlapping 1 and 2 PM starts put four people on the afternoon peak, and there are
+> never more than four on duty. Because a search winner looks better on the days it was picked from,
+> we re-ran it on 200 fresh days: 98.9 percent on time, and the long piston wait drops from 23 minutes
+> to 7. That costs about 60 dollars a day more than the baseline.
 
-### 11. The price of service (6:40–7:15) · Patrick
+### 12. How fast pistons must be met sets the headcount (6:15–7:00) · Luca
 
-**Slide:** `[RERUN: the Experiment 6 figure]`: minimum daily cost for each combination of on-time
-target and arrival-wait target (`results/exp6_*.csv`).
+**Slide:** PDF Figure 6 redrawn as a native chart (minimum daily cost for each arrival standard),
+plus two notes: the late penalty does not change the answer; SIPP costs $350 to $480 a day more.
 
-**Narration:** `[RERUN: fill from exp6]`
-> The targets themselves are a business choice, so we priced them. Every schedule is simulated once,
-> and then re-scored under each combination of targets. [RERUN: one sentence on the most expensive
-> target, for example what it costs to hold small planes to the jet standard.] [RERUN: one sentence on
-> how much the late-departure penalty changes the answer.]
+> The service standards are a business choice, so we priced them. The late-departure penalty, the
+> input we were least sure of, doesn't change the answer anywhere from 100 to 2,000 dollars. What sets
+> the headcount is how fast pistons must be met. If one in ten can wait 20 minutes, five retimed
+> technicians cost about 200 dollars a day less than today. Our 10-minute standard needs a sixth, and
+> the jet standard of 5 minutes a seventh. And the textbook shortcut, SIPP, meets the standards but
+> costs 350 to 480 dollars a day more.
 
-### 12. Sensitivity and a robust schedule (7:15–8:00) · Luca
+### 13. It holds in most bad weeks, not on event days (7:00–7:35) · Patrick
 
-**Slide A:** `[RERUN: results/exp4_on_time.png]` (on-time share by scenario).
-**Slide B:** `[RERUN]` table from the Experiment 7 output: the robust schedule against the optimum in
-each scenario.
+**Slide:** PDF Table 5 (three schedules across eight scenarios; shaded cells miss a standard) and the
+robust schedule: seven technicians, two Jet-A trucks, $459 a day more.
 
-**Narration:** `[RERUN: fill from exp4 and exp7]`
-> Then we stress-tested it: demand up or down 20 percent, more variable days, weekends, slower jet
-> fueling, a busy event day, and our FBO also fueling JSX, the charter airline on North Field.
-> [RERUN: one sentence on where the optimum breaks.] Instead of picking a robust schedule by eye, we
-> searched for the cheapest one that meets both targets in every scenario except the event day.
-> [RERUN: that schedule, its extra cost over the optimum, and what the event day needs.]
+> Then we stress-tested the recommendation. It keeps departures above 95 percent with 20 percent more
+> or less traffic, more variable days, weekends and the JSX charter flights, though pistons wait longer
+> when traffic grows. It fails with slower jet fueling and on a big event day. The cheapest schedule
+> that survives everything except the event day has seven technicians and two Jet-A trucks, about 460
+> dollars a day more.
 
-### 13. Recommendation and limits (8:00–8:35) · Patrick
+### 14. What we would tell a line manager (7:35–8:10) · Luca
 
-**Slide:** two columns. Left, "What we'd tell an FBO": `[RERUN: 3 bullets]`. Right, "What could
-change it": "50% market share assumed" · "Service times, fuel amounts, costs assumed" · "OpenSky
-undercounts aircraft without ADS-B" · "Extra tasks left out (ground power, lavs, crew cars)".
+**Slide:** the recommendation with its hold-out results (98.9%, 7.3 min, +$61), the two alternatives
+with their cost and results (five retimed technicians; seven for bad weeks), and four limits.
 
-**Narration:** `[RERUN: first two sentences]`
-> So what would we tell a line manager? [RERUN: recommended schedule and why.] [RERUN: event days.]
-> The limits are real. The traffic comes from data, but the market share, service times, fuel amounts
-> and costs are assumptions. With real numbers from an FBO, the same code would give a firmer answer.
+> So what would we tell a line manager? Run six technicians at those start times, with one truck of
+> each fuel and deadline-first dispatch, and plan event days separately. When shifts start matters more
+> than how many people you hire. The limits: the traffic is real, but market share, service times and
+> costs are assumptions, and technicians do other work we left out, so these headcounts are a floor.
 
-### 14. Challenges, takeaways, class fit (8:35–9:40) · both
+### 15. Three things were hard (8:10–8:35) · Patrick
 
-`[DRAFT BY CLAUDE: Luca and Patrick to reword and agree. Everything here comes from DECISIONS.md, the
-commit history or the lecture slides; nothing about how we felt is invented.]`
+`[DRAFT BY CLAUDE: reword in your own words and agree before filming]`
 
-**Slide A, "What was hard":** "Separating GA from airline traffic" · "A validation false alarm" ·
-"Making the model match the ramp".
-**Slide B, "Where it came from in INDENG 174":** the class-fit table below, with the "beyond the
-course" row highlighted.
+**Slide:** three cards, each with a number and what we did: separating private flights from airlines
+(70,965 flights to 10,738 arrivals); a validation false alarm (reruns 0.645, 0.642, 0.641 against
+0.643); making the model match the ramp (four techs in the draft, six now). Below: next steps with
+an FBO's data (PDF Section 8).
 
-**Narration, Patrick (challenges):**
-> Three things were hard. First, the data: OpenSky doesn't say who's an airline, so we filtered by
-> callsign and aircraft type, and we couldn't find out who fuels JSX, so it became a scenario.
-> Second, one of our eight M/M/k checks failed at first. It was a multiple-comparisons effect, not a
-> bug: with Bonferroni intervals and more replications it went away. Third, holding every arrival to
-> five minutes pushed staffing way up, so we tiered the target by whether the pilot called ahead.
+> Three things were hard. OpenSky doesn't label airlines, so we filtered by callsign and aircraft
+> type. One of our eight M/M/k checks failed at first; it was a multiple-comparisons effect, which
+> Bonferroni intervals and more replications cleared up. And holding every arrival to five minutes
+> pushed staffing way up, so we split the standard by whether the pilot called ahead.
 
-**Narration, Luca (takeaways and class fit):** `[RERUN: "four to six" assumes Experiment 3 confirms six]`
-> What we learned: the input model drove the answer more than any statistics did. Knowing how the
-> ramp works moved the optimum from four technicians to six. And a search winner is always
-> optimistic, so we judge it on fresh days. That's sample average approximation from Lecture 17. The
-> slide shows where every other method came from, lecture by lecture.
+### 16. What we learned, and where it came from (8:35–9:10) · Luca
 
-**Class-fit table for Slide B** (lecture numbers are from the files in `174 Lectures/`):
+`[DRAFT BY CLAUDE: reword in your own words and agree before filming]`
 
-| Method in our project | Where in the code | Lecture |
-|---|---|---|
-| Inversion (exponential, uniform, truncated exponential, discrete choices) | `src/variates.py` | 4, 5 |
-| Poisson process from exponential gaps | `src/arrivals.py` | 4, 5 |
-| Queueing models (M/M/1, M/M/k, time-varying arrivals) as a check on the simulator | `tests/` | 6, 7 |
-| Simulating a multi-server queue with one waiting line | `src/simulator.py` | 8 |
-| Acceptance–rejection (truncated gamma gallons, daily multiplier) | `src/variates.py` | 8, 9 |
-| Thinning for a time-inhomogeneous Poisson process | `src/arrivals.py` | 9, 10 |
-| Confidence intervals and number of replications for a target half-width | `src/analysis.py` | 5–7, 10, 11 |
-| Input modeling with data, K-S and chi-square tests | `src/data_checks.py`, `tests/` | 11 |
-| Input modeling without data, model risk, sensitivity | `config.yaml`, Experiment 4 | 12, 13 |
-| Discrete-event simulation (clock jumps from event to event) | `src/simulator.py` | 12 |
-| Rough-cut queueing model for staffing first, then simulate (call-center example) | SIPP, Experiment 2 | 13 |
-| Comparing scenarios with confidence intervals on the difference | `src/analysis.py` (paired differences) | 13, 14 |
-| Optimization via simulation over many discrete designs | `src/search.py` | 13–15 |
-| Common random numbers | `src/demand.py` | 15, 17 |
-| Sample average approximation: optimize on fixed streams, validate on fresh ones, optimistic bias | search vs. hold-out replications | 17 |
-| **Beyond the course:** SIPP and lagged SIPP (Green, Kolesar and Whitt 2007), Erlang C, a random daily rate (doubly stochastic arrivals), jobs with deadlines that need two resources at once, call-ahead reservations, and exact enumeration with a cost bound | `src/sipp.py`, `src/simulator.py`, `src/search.py` | none |
+**Slide:** the class-fit table, with where each method is used in our model (lecture numbers from
+the files in `174 Lectures/`), the methods beyond the course, and three lessons.
 
-### 15. Close (9:40–9:55) · Luca
+> Our biggest lesson: the input model drove the answer more than any statistic did. Building in how
+> the ramp really works moved the optimum from four technicians in our draft to six. We also learned to
+> judge a search winner on fresh days, the sample average approximation idea from Lecture 17. The slide
+> shows where every other method came from.
 
-**Slide:** "Thank you". Repository: **github.com/lucaviness/fbo-sim** ("README: run `pytest`, then
-`sh run_all.sh`"). Small print: "Flight data: OpenSky Network (Schäfer et al., 2014)" and the photo
-credits (see below). Team photo **[TEAM SUPPLIES]** if not used on slide 1.
+| Method | Lecture |
+|---|---|
+| Inversion, Poisson process | 4, 5 |
+| Queueing models (M/M/k) as a check | 6, 7 |
+| Simulating a multi-server queue | 8 |
+| Acceptance–rejection | 8, 9 |
+| Thinning | 9, 10 |
+| Confidence intervals, number of replications | 5–7, 10, 11 |
+| Input modeling, goodness-of-fit tests | 11, 12 |
+| Discrete-event simulation | 12 |
+| Comparing systems, optimization via simulation | 13–15 |
+| Common random numbers | 15, 17 |
+| Sample average approximation, fresh-day validation | 17 |
+| Beyond the course: SIPP and lagged SIPP, Erlang C, jobs with deadlines that need two resources, call-ahead reservations | none |
 
-**Narration:**
-> Every number in this video can be regenerated from our repository with fixed seeds; the README has
-> the commands. Thanks for watching.
+### 17. Thank you (9:10–9:22) · Luca
+
+**Slide:** team photo (placeholder on the right), repository link, how to rerun, the three headline
+numbers, data and photo credits.
+
+> Every number here can be regenerated from our repository with fixed seeds; the README has the
+> commands. Thanks for watching.
 
 ---
 
 ## Photos and figures
 
-### Supplied by us
+| Slide | Item | Source and credit |
+|---|---|---|
+| 1, 17 | Team photo | We supply it (click the picture placeholder on each slide) |
+| 2 | Luca's plane, Luca in the cockpit | We supply them (two picture placeholders) |
+| 3 | Marshaller guiding a business jet | [Aircraft_marshaller_TN_01.jpg](https://commons.wikimedia.org/wiki/File:Aircraft_marshaller_TN_01.jpg), Monaam Ben Fredj, CC BY-SA 4.0 |
+| 3 | Cessna fueled from a truck | [Cessna_P210N_Refueling.JPG](https://commons.wikimedia.org/wiki/File:Cessna_P210N_Refueling.JPG), TeWeBs, CC BY-SA 4.0 |
+| 3 | Cessna 172 under tow | [F-GIRQ_CESSNA_172_R_towed_(2).jpg](https://commons.wikimedia.org/wiki/File:F-GIRQ_CESSNA_172_R_towed_(2).jpg), Kakoula10, CC BY-SA 4.0 |
+| 4 | Aerial of Oakland airport (cropped) | [Aerial_view_of_KOAK_airport_on_Bay_Farm_Island.jpg](https://commons.wikimedia.org/wiki/File:Aerial_view_of_KOAK_airport_on_Bay_Farm_Island.jpg), Mliu92, CC BY-SA 4.0 |
+| 5 | Job timelines | PDF Figure 2 (`results/fig_timelines.pdf`, rendered at 300 dpi) |
+| 7 | One simulated afternoon (video) | `report/video/make_sim_clip.py`: hold-out replication 100074, recommended schedule, 13:00–15:00 |
+| 8 | Baseline by hour | PDF Figure 3, drawn natively from `results/exp1_hourly.csv` |
+| 10 | Every evaluated schedule | PDF Figure 4 (`results/exp3_cost_vs_ontime.png`) |
+| 9, 11, 12, 13 | Tables and charts | Drawn natively from PDF Tables 2, 3, 5 and Figure 6 |
 
-| Slide | Photo |
+All photo credits are on slide 17. The photos were checked by eye: no prominent company logo and no
+identifiable face.
+
+## Slide design
+
+- Berkeley Blue `#002676` for titles, headers and the opening and closing slides; California Gold
+  `#FDB515` for one highlight per slide (the number or row that matters); white content slides.
+  Colors from brand.berkeley.edu. No university seal or logo.
+- Titles are short claims in Georgia; body text is Arial. Both come with every Mac and Windows copy
+  of Office.
+- Every slide keeps the **bottom-right corner (about 3 by 2 inches) empty** for the webcam.
+- Footer: "Staffing the Ramp" and the slide number, bottom left.
+
+---
+
+## How to film it
+
+Plan on about two hours: 30 minutes to set up, about an hour to record (most slides take two tries),
+and 20 minutes to export and check.
+
+### 1. The day before
+
+1. **Finish the deck.** Open `slides/Staffing_the_Ramp_video.pptx`. Click the picture icon in
+   each empty placeholder to add the team photo (slides 1 and 17) and Luca's two photos (slide 2). Empty
+   placeholders don't appear in the video, so a forgotten one won't show, but the slide will look bare.
+2. **Agree on segments 15 and 16.** Reword them, update the speaker notes to match, and save.
+3. **Rehearse once with a timer.** Read every slide's notes aloud at a normal pace. If the total is
+   over 9:15, cut words before recording: the SIPP sentence on slide 12 and the second sentence on
+   slide 13 are the first to go.
+
+### 2. Insert the simulation clip (5 minutes)
+
+The clip is ready: `report/video/slide07_sim_clip.mp4` (30 seconds, the length of segment 7;
+1640 × 1000 H.264 MP4, the same shape as the box on slide 7). What happens in it:
+
+| Clip time | What the viewer sees |
 |---|---|
-| 1 (title) and 15 (close) | Photos of Luca and Patrick |
-| 2 | Luca's plane; Luca in the cockpit |
+| 0–2.6 s | Title card: one simulated afternoon, 13:00 to 15:00, recommended schedule |
+| 3 s | A jet calls ahead; its spot is marked "Held" |
+| 6 s | A piston lands unannounced; a free tech walks out |
+| 9 s | The jet lands with the tech already at its spot |
+| 11 s | A turboprop lands while every tech is busy; its "Waiting" tag counts up |
+| 16 s | Another turboprop waits 8 minutes because the free tech is kept for a jet about to land |
+| 18 s | A truck drives to the old T-hangars and back (10 minutes each way) |
+| 22 s | The Jet-A truck comes back; of three fuel jobs, the one due soonest takes it |
+| 26.4–30 s | Summary: 3 of 3 departures on time, 3 of 3 called-ahead aircraft met, longest wait 8 min |
 
-### Sourced (all freely licensed; checked by eye: no prominent company logo, no identifiable face)
+1. On slide 7, Insert → Video → **Movie from File**, and pick the clip.
+2. With the video selected, open Format Video → Size & Position and set width **8.6"**, height
+   **5.24"**, horizontal position **0.6"**, vertical position **1.4"** (both from the top left).
+   This puts it exactly over the empty clip placeholder; delete the placeholder if you like.
+3. **Playback** tab → Start: **Automatically**. Leave "Loop until stopped" off.
+4. Play the slideshow from slide 7 once to check it starts on its own.
 
-Credit every photo, at least on the closing slide; CC BY and CC BY-SA ask for the author, the
-licence and a link. Download the full-size file from the page link.
+To remake it: `.venv/bin/python report/video/make_sim_clip.py` (about 90 seconds). It reruns the
+simulator, so the clip changes only if the model or `config.yaml` changes. It needs ffmpeg: either
+`pip install imageio-ffmpeg` or `FFMPEG=/path/to/ffmpeg`. Add `--frames 5,15,25` to save still
+previews instead. Which tech or truck did a job is not recorded by the simulator, so the script hands
+each job to a free on-duty tech; this never moves a start or finish time. Movement on the ramp
+(landing roll, taxiing, walking) is drawn for the eye and takes no simulated time, except the drive
+to the old T-hangars, which is part of the job in the model.
 
-| ID | Use | What it shows | File page | Licence | Credit line |
-|---|---|---|---|---|---|
-| S1 | Slide 4 | Aerial of Oakland airport from an airliner window: North Field's two parallel runways in the middle, South Field's long runway on the right | [Aerial_view_of_KOAK_airport_on_Bay_Farm_Island.jpg](https://commons.wikimedia.org/wiki/File:Aerial_view_of_KOAK_airport_on_Bay_Farm_Island.jpg) | CC BY-SA 4.0 | Mliu92, CC BY-SA 4.0, via Wikimedia Commons. Crop off the engine cowling at the bottom. |
-| S2 | Slide 3, arrivals | Marshaller with paddles guiding a Cessna Citation business jet; seen from behind | [Aircraft_marshaller_TN_01.jpg](https://commons.wikimedia.org/wiki/File:Aircraft_marshaller_TN_01.jpg) | CC BY-SA 4.0 | Monaam Ben Fredj, CC BY-SA 4.0, via Wikimedia Commons |
-| S3 | Slide 3, fueling | Single-engine Cessna (P210 with turbine conversion) fueled by hose from a fuel truck; the fueler stands on a ladder, far away. Small Air BP sticker on the truck. | [Cessna_P210N_Refueling.JPG](https://commons.wikimedia.org/wiki/File:Cessna_P210N_Refueling.JPG) | CC BY-SA 4.0 | TeWeBs, CC BY-SA 4.0, via Wikimedia Commons |
-| S4 | Optional, slide 3 or 5 | Jet-A truck (marked "JET A1") parked next to business jets | [St._Gallen-Altenrhein_Airport_M-ECJI_(16804170401).jpg](https://commons.wikimedia.org/wiki/File:St._Gallen-Altenrhein_Airport_M-ECJI_(16804170401).jpg) | CC BY 2.0 | Kecko, CC BY 2.0, via Wikimedia Commons |
-| S5 | Slide 3, departures/tow | Cessna 172 being towed by a 4x4 with a tow bar; one ground crew member walking alongside | [F-GIRQ_CESSNA_172_R_towed_(2).jpg](https://commons.wikimedia.org/wiki/File:F-GIRQ_CESSNA_172_R_towed_(2).jpg) | CC BY-SA 4.0 | Kakoula10, CC BY-SA 4.0, via Wikimedia Commons |
+### 3. Set up the room
 
-Rejected: `Shell_Refueller.JPG` (the whole photo is a Shell logo) and `Berkeley-Airport_Fuel.jpg`
-(identifiable face, Shell cap, and a self-serve pump, not a truck). No freely licensed photo of
-North Field from the ground turned up; if one of us takes one, it could replace S1.
+- **One laptop, both of you in the same room.** Each slide has one speaker, so the speaker sits in
+  front of the camera and the other person waits off camera. Swap seats between slides. This keeps
+  everything in one file; recording on two computers means merging two decks later.
+- **Camera:** at eye level (put the laptop on books), about an arm's length away, head and shoulders
+  in frame.
+- **Light:** face a window or a lamp. Don't sit with a window behind you.
+- **Sound:** a quiet room with soft furnishings. Earbuds with a microphone beat the laptop microphone.
+  Close the door and silence phones.
+- **Screen:** turn on Do Not Disturb (Control Center → Focus) and quit Slack, Messages and Mail.
 
-### Figures from the repository
+### 4. Record in PowerPoint
 
-`fig_timelines.png` and `fig_schedules.png` are on Luca's `final-report` branch. Everything marked
-`[RERUN]` must be taken from `results/` after `sh run_all.sh`.
+1. Open the deck. **Record** tab → **Record** (or Slide Show → Record Slide Show) → **From Beginning**.
+2. In the recording window, turn on the camera and microphone. PowerPoint shows the webcam in the
+   bottom-right corner, which is the space every slide keeps empty.
+3. Read from the speaker notes. PowerPoint shows them in the recording window; if your version
+   doesn't, print the notes (File → Print → Notes) or put this file on a second screen. Look at the
+   camera at the start and end of each slide.
+4. Recording works **one slide at a time**: PowerPoint keeps each slide's audio and video separately.
+   At the end of a slide, stop (Pause or Stop), swap seats if the speaker changes, then press Record
+   again to continue from the current slide.
+5. **Redo a slide** that went badly: go to that slide, choose Clear → Clear Recording on Current
+   Slide, then record from the current slide again. Nothing else changes.
+6. **Leave a one-second pause** at the start and end of each slide, so speech doesn't get cut at the
+   slide change.
+7. On slide 7, start talking as the clip starts: "Here's one simulated afternoon" goes with its
+   title card. The summary card comes up at 26 seconds, as you reach "all 31 tests pass".
 
-| Slide | Figure |
-|---|---|
-| 5 | `results/fig_timelines.png` |
-| 8 | `results/exp1_staffing_vs_load.png` `[RERUN]` |
-| 9 | `results/exp5_dispatch.csv` (table), `results/exp2a_sipp_vs_sim.png` `[RERUN]` |
-| 10 | `results/exp3_cost_vs_ontime.png`, `results/fig_schedules.png` `[RERUN]` |
-| 11 | Experiment 6 figure `[RERUN]` |
-| 12 | `results/exp4_on_time.png`, Experiment 7 table `[RERUN]` |
+### 5. Export and check
 
-Luca's branch now also makes 300-dpi PNGs and vector PDFs. Use the PNGs in PowerPoint.
-
-## Slide design (Berkeley styling)
-
-- **Template:** use the official UC Berkeley PowerPoint template from brand.berkeley.edu if one is
-  available to students, together with its fonts. Otherwise use a plain white template with the
-  colors below. Don't add the university seal or logo unless the template already has it.
-- **Colors** (brand.berkeley.edu): Berkeley Blue `#002676` for title bars and headings, California
-  Gold `#FDB515` for one highlight per slide (the number or row that matters), white backgrounds,
-  dark gray body text. Gold text on white is hard to read: use gold as a fill or underline, not for
-  text.
-- **Charts:** Luca's figures use a restrained palette and can stay as they are. Don't recolor them.
-- **Text:** at most about 15 words of text per slide besides chart labels. The narration carries the
-  detail.
-- **Webcam space:** leave the bottom-right corner (about 22% of the width, 25% of the height) empty on
-  every slide.
-
-## Recording
-
-- **Tool:** PowerPoint → Record → "Record from start" with the camera on. PowerPoint records voice,
-  webcam and timing per slide, which makes it easy to re-record one segment. Export with
-  File → Export → Create a Video (1080p).
-- **Two speakers:** each person records their own segments with their own webcam (PowerPoint keeps
-  each slide's recording separately), or both sit at one machine and the speaker moves into the
-  camera.
-- **Test clip:** record the terminal separately (macOS: Cmd-Shift-5 → record a portion of the
-  screen), large font, then insert it on the segment 7 slide as a video that plays automatically.
-- **Hard cap:** after export, check that the length is under 10:00. If it runs long, cut in this
-  order: the SIPP sentences in segment 9, the second `[RERUN]` sentence of segment 11, the
-  "rebuilt the model" opening sentence of segment 5.
+1. File → Export → File Format: **MP4**, quality **1080p**, and tick **Use Recorded Timings and
+   Narrations**. Export to `report/video/` (don't commit the MP4; it's large).
+2. Open the MP4 in QuickTime and check:
+   - **Length is under 10:00** (Window → Show Movie Inspector). If it's over, re-record the longest
+     slides faster or cut sentences; don't speed up the video.
+   - Every slide has sound, and none is cut off mid-sentence.
+   - The webcam doesn't cover any text.
+   - The simulation clip plays on slide 7.
+3. Watch it once all the way through together.
 
 ## Before filming
 
-- [ ] Luca: confirm or rewrite segment 2, and decide whether to name the two FBOs.
-- [ ] Luca: finish `sh run_all.sh`; then fill every `[RERUN]` from `results/` and the final report.
-- [ ] Both: reword segment 14 in our own words and agree to it.
-- [ ] Supply photos for slides 1, 2 and 15.
-- [ ] Download S1–S5 at full size and put the credits on the closing slide.
-- [ ] Recreate `.venv` and rehearse the `pytest` clip.
-- [ ] Time a full read-through (spoken parts must stay under about 9:15).
+- [ ] Photos placed on slides 1, 2 and 17.
+- [ ] Luca has said segment 2 in his own words.
+- [ ] Segments 15–16 reworded and agreed; speaker notes updated.
+- [ ] Numbers checked against the final PDF if Luca rebuilt it.
+- [ ] Simulation clip inserted on slide 7 and set to start automatically.
+- [ ] Timed rehearsal under 9:15.
