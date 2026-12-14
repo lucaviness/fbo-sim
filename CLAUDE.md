@@ -1,14 +1,16 @@
 # Project rules for AI assistants (Claude Code, Cursor) and for us
 
-INDENG 174 course project: simulation of FBO line service at Oakland North Field. Luca Caviness and
+INDENG 174 course project: simulation of FBO line service at Oakland Airport (OAK). Luca Caviness and
 Patrick Yeh. We present and defend every design decision ourselves, so clarity and correctness
 matter more than sophistication. Explain choices in plain language.
 
 ## Deadlines (11:00 PM PT)
 - Draft report (Nov 30) and in-class presentation: done and submitted. The submitted draft is
   archived in `report/submitted/`; do not edit it.
-- Final report (`report/final_report.md`), code with run instructions, 10-minute video:
-  Wed Dec 16, 2026.
+- Final report (`report/final_report.md` -> `report/Staffing_the_Ramp_final.pdf`), code with run
+  instructions (README), 10-minute video (slides in `slides/`, script in `report/video_script.md`):
+  Wed Dec 16, 2026. The report and code are complete as of 13 Dec; `final-report` is the branch
+  that becomes `main`.
 
 ## Hard rules
 1. **Course methods are hand-written.** Thinning for the NHPP, inversion and acceptance-rejection

@@ -19,12 +19,11 @@ INDENG 174 final video, due Wed Dec 16, 2026, 11:00 PM PT. Luca Caviness and Pat
 |---|---|
 | Segments 1–14 | Match the final PDF. |
 | Segment 2 (Luca's story) | Taken from the PDF's motivation paragraph. **Luca: say it in your own words.** It names Kaiser Air and Signature, as the PDF does. |
-| Segments 15–16 (challenges, takeaways, class fit) | **Drafted by Claude at Patrick's request; CLAUDE.md rule 7 says these are ours.** Built only from facts in `DECISIONS.md`, the commit history and the lecture slides. Both of us must reword and agree before filming. The PDF's own Section 9 is still empty. |
-| Sensitivity (segment 13) | Uses PDF Table 5 (Experiment 7). The PDF's Section 6.6 text above that table is still marked pending. |
-| Figures 3, 4, 5 in the PDF | **Missing from the PDF**: only their captions print, because `exp1_hourly_service.pdf`, `exp3_cost_vs_ontime.pdf` and `fig_schedules.pdf` are not in `results/`. Luca needs to regenerate them and rebuild. |
-| Figure 3 PNG | `results/exp1_hourly_service.png` cuts the late-departure axis off at 6% (the 16:00 hour is 10.4%). Slide 8 draws both panels natively from `results/exp1_hourly.csv` instead. |
-| Figure 5 PNG | `results/fig_schedules.png` is the old four-technician version, so slide 11 draws the shifts natively from PDF Table 3. |
-| PDF inconsistency | The executive summary says five technicians suffice "if pistons could wait 15 to 20 minutes"; Section 6.4 and Figure 6 say a 15-minute standard needs six. The script follows Section 6.4 (20 minutes). Luca should fix the summary. |
+| Segments 15–16 (challenges, takeaways, class fit) | **Drafted by Claude at Patrick's request; CLAUDE.md rule 7 says these are ours.** Built only from facts in `DECISIONS.md`, the commit history and the lecture slides. Both of us must reword and agree before filming. The PDF's Section 9 now covers the same ground and can be used as a guide. |
+| PDF issues flagged earlier | **Resolved (13 Dec, evening):** Figures 3–5 are in the PDF, Section 6.6 and Section 9 are written, and the executive summary now says five technicians need a 20-minute piston standard (a 15-minute standard needs six), as Section 6.4 does. |
+| Newer figures | The PDF now has `results/fig_hourly.png` (Figure 3, full axis) and the current `results/fig_schedules.png` (Figure 5). Slides 8 and 11 can keep their native charts or use these. |
+| Slide text to fix by hand | The deck was built before two changes, so edit these in PowerPoint (rebuilding would drop the inserted photos and clip): slide 6 title "written by hand" → "built from scratch, no simulation library" (matches the AI disclosure); slide 7 title and narration "35 tests" → "35 tests". |
+| Optional extra clip | `results/anim_same_day.mp4` (31 s, `scripts/anim_same_day.py`): the baseline and recommended schedules side by side on the same busy afternoon. Could follow slide 11 if time allows. |
 
 ## Production decisions
 
@@ -45,8 +44,8 @@ to the cap. If your rehearsal runs over 9:15, cut before recording (see step 1.3
 | 3 | Two kinds of work share the same people and trucks | Patrick | 0:40 | 1:35 |
 | 4 | Six months of flight data set the traffic | Luca | 0:35 | 2:10 |
 | 5 | The model follows how the ramp really works | Patrick | 0:35 | 2:45 |
-| 6 | Every course method is written by hand | Luca | 0:40 | 3:25 |
-| 7 | The simulator plays out every job, and 31 tests check it | Patrick | 0:30 | 3:55 |
+| 6 | Every course method is built from scratch | Luca | 0:40 | 3:25 |
+| 7 | The simulator plays out every job, and 35 tests check it | Patrick | 0:30 | 3:55 |
 | 8 | Today's schedule leaves pistons waiting in the afternoon | Luca | 0:35 | 4:30 |
 | 9 | The dispatch rule is a free lever | Patrick | 0:30 | 5:00 |
 | 10 | When shifts start matters more than how many | Luca | 0:35 | 5:35 |
@@ -66,8 +65,8 @@ to the cap. If your rehearsal runs over 9:15, cut before recording (see step 1.3
 
 **Slide:** title, names, course. Team photo on the right (we supply it).
 
-> Hi, I'm Patrick, and this is Luca. Our project asks how a fixed-base operator, or FBO, on Oakland's
-> North Field should schedule its line technicians and fuel trucks. We answer it with a simulation
+> Hi, I'm Patrick, and this is Luca. Our project asks how a fixed-base operator, or FBO, at Oakland
+> Airport should schedule its line technicians and fuel trucks. We answer it with a simulation
 > built on six months of real flight data.
 
 ### 2. Luca waited 30 minutes for a fuel truck (0:20–0:55) · Luca
@@ -75,9 +74,9 @@ to the cap. If your rehearsal runs over 9:15, cut before recording (see step 1.3
 **Slide:** two photos (we supply them): Luca's plane, Luca in the cockpit. Right: who uses the answer
 (FBO line managers) and who feels it (pilots on the ramp).
 
-> I fly small four-seat planes out of North Field, and depending on the plane I call either Kaiser
+> I fly small four-seat planes out of Oakland, and depending on the plane I call either Kaiser
 > Air or Signature for fuel. There's no self-serve fuel at Oakland, so a truck has to come to you.
-> Last week, around 6 PM, when fewer technicians were on duty, I waited 30 minutes for one. The
+> One evening around 6 PM, when fewer technicians were on duty, I waited 30 minutes for one. The
 > people who would use our answer are FBO line managers, who decide when technicians work and how
 > many trucks to run.
 
@@ -101,7 +100,7 @@ variance-to-mean ratio 1.59.
 
 > The traffic comes from the OpenSky Network, which records the signals aircraft broadcast. We
 > pulled six months of flights at Oakland and dropped the airline and cargo traffic, which uses South
-> Field. That leaves about 59 private and business arrivals a weekday on North Field, and we assume
+> Field. That leaves about 59 private and business arrivals a weekday, and we assume
 > our FBO gets half. Daily counts vary more than a Poisson process allows, so each simulated day gets
 > its own random busyness factor.
 
@@ -115,19 +114,19 @@ variance-to-mean ratio 1.59.
 > old T-hangars, a ten-minute drive away. And a jet's waiting minute costs more than a Cessna's,
 > because far more fuel profit is at stake.
 
-### 6. Every course method is written by hand (2:45–3:25) · Luca
+### 6. Every course method is built from scratch (2:45–3:25) · Luca
 
 **Slide:** four cards (thinning, inversion, acceptance–rejection, event list), each with its file and
 lecture; common random numbers on the side.
 
-> Every course method is written by hand. Arrivals come from thinning: draw candidates at the peak
+> Every course method is built from scratch, with no simulation library. Arrivals come from thinning: draw candidates at the peak
 > rate and keep each with probability lambda of t over lambda max. Lead times and service times use
 > inversion. Fuel amounts follow a truncated gamma, which has no closed-form inverse, so we use
 > acceptance-rejection. An event list drives the simulation, and a dispatcher gives each free
 > technician the job with the earliest deadline. Each day's randomness is drawn before staffing is
 > known, so every schedule faces the same days.
 
-### 7. The simulator plays out every job, and 31 tests check it (3:25–3:55) · Patrick
+### 7. The simulator plays out every job, and 35 tests check it (3:25–3:55) · Patrick
 
 **Slide:** the simulation clip fills the left (`report/video/slide07_sim_clip.mp4`, 30 seconds; see
 "How to film it", step 2); the six kinds of check are listed on the right. The clip replays 13:00 to
@@ -139,7 +138,7 @@ aircraft met at the spot, longest unannounced wait 8 minutes).
 > Here's one simulated afternoon on our recommended schedule. Aircraft land at random, jets call ahead
 > so a tech is already waiting, and departures need fuel or a tow by a deadline. A free tech always
 > takes the waiting job that's due soonest. Before trusting days like this, we check the model against
-> exact answers: reduced to an M/M/k queue, it matches Erlang C, and all 31 tests pass.
+> exact answers: reduced to an M/M/k queue, it matches Erlang C, and all 35 tests pass.
 
 ### 8. Today's schedule leaves pistons waiting in the afternoon (3:55–4:30) · Luca
 
@@ -375,7 +374,7 @@ to the old T-hangars, which is part of the job in the model.
 6. **Leave a one-second pause** at the start and end of each slide, so speech doesn't get cut at the
    slide change.
 7. On slide 7, start talking as the clip starts: "Here's one simulated afternoon" goes with its
-   title card. The summary card comes up at 26 seconds, as you reach "all 31 tests pass".
+   title card. The summary card comes up at 26 seconds, as you reach "all 35 tests pass".
 
 ### 5. Export and check
 

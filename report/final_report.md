@@ -28,7 +28,8 @@ leaves one piston in ten waiting more than 23 minutes.
 - _The dispatch rule is free._ Letting departure work go ahead of a newly landed piston for up to an
   hour saves $39 a day at the optimum and still meets the piston standard.
 - _The piston standard sets the headcount._ Five well-timed technicians would save about $260 a day
-  if pistons could wait 15 to 20 minutes; meeting pistons within 5 minutes needs a seventh technician
+  if pistons were held to a 20-minute standard instead of 10 (a 15-minute standard still needs six);
+  meeting pistons within 5 minutes needs a seventh technician
   at $330 more. How much quick piston service is worth is the FBO's call, not the model's.
 - _The cost assumption we were least sure of does not matter._ The same schedule is optimal for any
   late-departure penalty from $100 to $2,000.
@@ -505,7 +506,8 @@ after landing, and a technician held free for any jet that has called ahead. Nev
 people are on duty at once. Compared with the baseline it costs about $60 a day more, gets 98.9% of
 departures out on time, meets jets at the spot, and cuts the long piston waits by two thirds.
 
-**If piston waits of about 15 minutes are acceptable,** five technicians at 06, 09, 13, 14 and 22
+**If a 20-minute standard for pistons is acceptable** (one in ten would wait more than about 15
+minutes), five technicians at 06, 09, 13, 14 and 22
 with one Jet-A truck do almost as well on departures for about $200 a day less than the baseline.
 That is the cheapest change available: the same five people, retimed, and one truck fewer.
 

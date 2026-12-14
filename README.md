@@ -1,11 +1,29 @@
-# FBO ramp operations simulation (INDENG 174 course project)
+# Staffing the Ramp
 
-Luca Caviness and Patrick Yeh. Discrete-event simulation of line service (parking, fueling, towing)
-at a fixed-base operator at Oakland Airport (OAK), used to choose technician shift patterns and
-fuel-truck counts. The report is `report/Staffing_the_Ramp_final.pdf`. Traffic volume, hourly
-pattern, class mix and daily variation come from OpenSky data (May-Oct 2026); fuel margins are
-published figures; every other parameter is a labeled assumption (see `config.yaml` and
-`DECISIONS.md`).
+**A simulation of FBO line service at Oakland Airport.** INDENG 174 (Simulation for Enterprise-Scale
+Systems) course project, Fall 2026. Luca Caviness and Patrick Yeh.
+
+A fixed-base operator's line technicians park arriving aircraft and fuel and tow departing ones. This
+project builds a discrete-event simulation of one FBO at Oakland Airport (OAK), driven by six months
+of OpenSky flight data, and uses it to choose technician shift start times and the number of fuel
+trucks. The recommended schedule (six technicians starting at 06:00, 07:00, 10:00, 13:00, 14:00 and
+22:00, with one Jet-A and one 100LL truck) gets 98.9% of departures out on time and meets arriving
+aircraft within the service standards for about $60 a day more than a plausible current schedule.
+
+## Deliverables
+
+| What | Where |
+|---|---|
+| Final report | [`report/Staffing_the_Ramp_final.pdf`](report/Staffing_the_Ramp_final.pdf) (source: `report/final_report.md`) |
+| Video (10 min) | link added on submission |
+| Video slides and script | `slides/Staffing_the_Ramp_video.pptx`, `report/video_script.md` |
+| Code | `src/` (model), `scripts/` (experiments, figures), `tests/` (validation); how to run it is below |
+| Modeling decisions | `DECISIONS.md` (every choice with a real alternative, and why) |
+
+Traffic volume, hourly pattern, class mix and daily variation come from OpenSky data (May-Oct 2026);
+fuel margins are published figures; every other parameter is a labeled assumption in `config.yaml`.
+The simulation, random-variate generators and arrival process are implemented from scratch (no
+simulation library); see the report's AI-use disclosure for how the project was built.
 
 ## Setup
 ```
@@ -37,6 +55,7 @@ sh run_all.sh        # about 1 h on 10 cores
 | `.venv/bin/python -m scripts.exp4_sensitivity` | Demand ±20%, event day, longer jet fueling, JSX, more variable days, weekend; re-optimized per scenario except the event day (needs exp3) | ~25 min |
 | `.venv/bin/python -m scripts.fig_schedules` / `fig_service_price` / `fig_cost_vs_ontime` / `fig_hourly` / `fig_diagrams` | Report figures | seconds to ~1 min |
 | `.venv/bin/python -m scripts.anim_same_day` | Video clip: one busy afternoon, baseline vs recommended (needs `ffmpeg`, e.g. `brew install ffmpeg`) | about 3 min |
+| `.venv/bin/python report/video/make_sim_clip.py` | Slide-7 video clip: one afternoon on the ramp, replayed job by job (needs `ffmpeg`) | about 1 min |
 | `.venv/bin/python -m scripts.make_report_tables` | `results/report_tables.md` and `results/report_appendix.md` | seconds |
 | `sh report/build.sh` | Report PDF via pandoc + XeLaTeX (needs pandoc, a TeX distribution and the Libertinus fonts) | ~2 s |
 
@@ -55,10 +74,10 @@ Every script writes CSVs, PNGs (300 dpi) and vector PDFs to `results/`; every nu
 ## Layout
 ```
 config.yaml            every parameter: value, units, source tag (DATA / PUBLISHED / ASSUMPTION)
-src/variates.py        inversion and acceptance-rejection generators (hand-written)
-src/arrivals.py        NHPP by thinning (hand-written)
+src/variates.py        inversion and acceptance-rejection generators
+src/arrivals.py        NHPP by thinning
 src/demand.py          one day's jobs from the generators (CRN streams)
-src/simulator.py       event-list DES: techs, trucks, deadlines (hand-written, no SimPy)
+src/simulator.py       event-list DES: techs, trucks, deadlines (no SimPy)
 src/dispatch.py        pluggable dispatch rules
 src/metrics.py         per-replication and per-hour metrics, costs
 src/analysis.py        confidence intervals, paired differences, sample size
@@ -69,7 +88,9 @@ src/flight_data.py     arrivals table -> lambda(t), class mix (for real data)
 tests/                 validation suite
 scripts/               one script per experiment + data scripts
 results/               generated CSVs and figures
-report/final_report.md final report (report/submitted/ = draft as submitted Nov 30)
+report/                final report source, PDF and build (report/submitted/ = draft as submitted Nov 30)
+report/video/          slide-deck build, photos and the slide-7 simulation clip (make_sim_clip.py)
+slides/                video slide deck (PowerPoint)
 DECISIONS.md           modeling decisions, alternatives, reasons
 ```
 

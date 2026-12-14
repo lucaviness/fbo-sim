@@ -1,8 +1,0 @@
-{
-  // The report's title block (YAML between --- lines) and pandoc table/caption syntax get mangled
-  // by Markdown formatters, so never reformat Markdown on save in this repo.
-  "[markdown]": {
-    "editor.formatOnSave": false,
-    "editor.formatOnPaste": false
-  }
-}
