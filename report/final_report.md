@@ -97,9 +97,9 @@ assumptions (Section 3).
 
 ## 3. Model and assumptions
 
-![How the simulation works. Arrivals and scheduled departures create jobs; the dispatcher assigns them to technicians and fuel trucks; every simulated day is scored on departures, arrival waits and cost.](../results/fig_model.png)
+![How the simulation works. Arrivals and scheduled departures create jobs; the dispatcher assigns them to technicians and fuel trucks; every simulated day is scored on departures, arrival waits and cost.](../results/fig_model.pdf)
 
-![Three kinds of work on the ramp (minutes, not to scale). A departure's jobs can be done any time between the request and the departure; a jet that calls ahead is met at the spot; an unannounced piston may wait, and its fuel can be deferred if the pilot did not ask for a quick turn.](../results/fig_timelines.png)
+![Three kinds of work on the ramp (minutes, not to scale). A departure's jobs can be done any time between the request and the departure; a jet that calls ahead is met at the spot; an unannounced piston may wait, and its fuel can be deferred if the pilot did not ask for a quick turn.](../results/fig_timelines.pdf)
 
 **Time and replications.** Time is measured in minutes. One replication is one operating day,
 00:00 to 24:00, preceded by a 4-hour warm-up that is simulated and then discarded so the day does not

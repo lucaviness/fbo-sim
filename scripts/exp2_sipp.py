@@ -78,7 +78,7 @@ def main():
     axes[2].axhline(100 * (1 - cfg.costs.target_on_time), color=P.MUTED, lw=1, ls="--")
     axes[2].text(24, 100 * (1 - cfg.costs.target_on_time) - 0.15, "on-time target: at most 5% late", ha="right", va="top", fontsize=8, color=P.MUTED)
     axes[2].set_ylabel("Departures late, %"); axes[2].set_title("Simulated late departures by scheduled hour")
-    P.hour_axis(axes[2]); fig.tight_layout(); fig.savefig(out("exp2a_sipp_vs_sim.png")); plt.close(fig)
+    P.hour_axis(axes[2]); fig.tight_layout(); P.save(fig, out("exp2a_sipp_vs_sim.png")); plt.close(fig)
 
     # ---------------- 2b: long service times (what-if), where the lag matters
     c2 = cfg.override({"service.duration_mult": 4.0})
@@ -105,7 +105,7 @@ def main():
     axes[1].axhline(100 * alpha, color=P.MUTED, lw=1, ls="--")
     axes[1].text(6.2, 100 * alpha + 0.2, f"SIPP target {100*alpha:.0f}%", ha="left", fontsize=8, color=P.MUTED)
     axes[1].set_ylabel(f"Arrivals waiting > {tau} min, %"); axes[1].set_title("Simulated arrival delay by hour")
-    P.hour_axis(axes[1]); fig.tight_layout(); fig.savefig(out("exp2b_long_service.png")); plt.close(fig)
+    P.hour_axis(axes[1]); fig.tight_layout(); P.save(fig, out("exp2b_long_service.png")); plt.close(fig)
 
     print("mean service", s_bar, "| 4x:", s2)
     print(pd.read_csv(out("exp2_requirements.csv")).round(3).to_string())

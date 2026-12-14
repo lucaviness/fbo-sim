@@ -54,7 +54,7 @@ def main():
         ax.grid(axis="y", visible=False)
     P.hour_axis(axes[-1])
     axes[-1].set_xlabel("Hour of day (local)   ·   blue bars: one technician's 8-hour shift   ·   grey: workload, tech-hours per hour")
-    fig.tight_layout(); fig.savefig(out("fig_schedules.png")); plt.close(fig)
+    fig.tight_layout(); P.save(fig, out("fig_schedules.png")); plt.close(fig)
     print("wrote results/fig_schedules.png")
 
 

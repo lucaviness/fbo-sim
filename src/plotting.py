@@ -30,3 +30,9 @@ def hour_axis(ax):
 def step_hours(ax, y, **kw):
     """Draw 24 hourly values as a step line across each full hour."""
     ax.step(list(range(25)), list(y) + [y[-1]], where="post", **kw)
+
+
+def save(fig, path_png):
+    """Save a figure twice: PNG (300 dpi, for previews and slides) and PDF (vector, used by the report)."""
+    fig.savefig(path_png, dpi=300)
+    fig.savefig(path_png[:-4] + ".pdf")

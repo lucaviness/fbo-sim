@@ -102,7 +102,7 @@ def main():
     leg = ax.legend(loc="upper left", markerscale=2.5)
     for h in leg.legend_handles:
         h.set_alpha(1)
-    fig.tight_layout(); fig.savefig(out("exp3_cost_vs_ontime.png")); plt.close(fig)
+    fig.tight_layout(); P.save(fig, out("exp3_cost_vs_ontime.png")); plt.close(fig)
 
     lam, s_bar = estimate_workload(cfg)
     fig, ax = plt.subplots(figsize=(7, 3.2))
@@ -111,7 +111,7 @@ def main():
     P.step_hours(ax, list(lam * s_bar / 60), color=P.SERIES[2], label="Offered load (job-hours per hour)")
     ax.set_ylabel("Techs"); ax.set_ylim(0, 4.2); P.hour_axis(ax); ax.legend(loc="upper left")
     ax.set_title("Optimised vs. baseline staffing")
-    fig.tight_layout(); fig.savefig(out("exp3_staffing.png")); plt.close(fig)
+    fig.tight_layout(); P.save(fig, out("exp3_staffing.png")); plt.close(fig)
 
     show = ["case", "n_techs", "jeta_trucks", "avgas_trucks", "on_time", "on_time_hw", "mean_wait", "total_cost", "total_cost_hw", "cost_minus_baseline", "cost_minus_baseline_hw", "search_cost", "search_on_time"]
     print(pd.DataFrame(out_rows)[show].round(3).to_string())

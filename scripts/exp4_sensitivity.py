@@ -80,7 +80,7 @@ def main():
         ax.set_xlabel(xlabel + "  (dot = mean, bar = 95% CI, hold-out replications)")
         ax.set_title("Sensitivity: " + xlabel.split(",")[0]); ax.legend(loc="lower left" if metric == "on_time" else "lower right")
         ax.grid(axis="y", visible=False)
-        fig.tight_layout(); fig.savefig(out(fname)); plt.close(fig)
+        fig.tight_layout(); P.save(fig, out(fname)); plt.close(fig)
     print(df[["scenario", "case", "schedule", "jeta_trucks", "avgas_trucks", "on_time", "on_time_hw", "mean_wait", "mean_wait_hw", "total_cost", "total_cost_hw"]].round(3).to_string())
 
 

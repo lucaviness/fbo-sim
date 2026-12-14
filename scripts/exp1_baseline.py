@@ -90,7 +90,7 @@ def main():
     ax.text(10.2, load[10] + 0.08, "offered load", color=P.MUTED, fontsize=8)
     ax.set_ylabel("Techs"); ax.set_ylim(0, max(staff) + 0.8); P.hour_axis(ax)
     ax.set_title("Baseline staffing vs. offered work, weekday"); ax.legend(loc="upper left")
-    fig.tight_layout(); fig.savefig(out("exp1_staffing_vs_load.png")); plt.close(fig)
+    fig.tight_layout(); P.save(fig, out("exp1_staffing_vs_load.png")); plt.close(fig)
 
     hr = run_hourly(cfg, dem, staff, tau=cfg.sipp.wait_threshold_min)
     hourly = pd.DataFrame({"hour": range(24), "staff": staff, "offered_load_techs": load,
@@ -109,7 +109,7 @@ def main():
     axes[1].bar(hourly.hour + 0.5, hourly.mean_arrival_wait_min, width=0.8, color=P.SERIES[0])
     axes[1].set_ylabel("Mean wait to be parked (min)")
     axes[1].set_title("Baseline: arrival wait by arrival hour"); P.hour_axis(axes[1])
-    fig.tight_layout(); fig.savefig(out("exp1_hourly_service.png")); plt.close(fig)
+    fig.tight_layout(); P.save(fig, out("exp1_hourly_service.png")); plt.close(fig)
     print(pd.DataFrame(rows).round(3).T); print(pd.DataFrame(sw).round(3)); print(pd.DataFrame(pr).round(4)); print(pd.DataFrame(ss).round(4)); print(pd.DataFrame(crn).round(4))
 
 
