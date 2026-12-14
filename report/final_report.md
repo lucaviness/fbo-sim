@@ -496,18 +496,16 @@ which would raise the load, so our headcounts are a floor. Departures are genera
 arrivals, trucks never refill, and travel on the ramp is modeled only for the old T-hangars. Finally,
 each optimum is exact only for the sampled days, although the hold-out results agree closely.
 
-**Do the results look realistic?** _[DRAFT: Luca and Patrick to check against what we see on the ramp.]_
-Mostly, yes, and where they surprised us at first, the explanation held up. The first reaction to a
-recommendation of six technicians was that it sounded like a lot for one FBO at Oakland. But six is the
-total over a 24-hour day: the schedule never has more than four people on duty at once, and only one
-overnight, which matches what we see on the ramp. Technicians in the model are busy 35–41% of the
-time. That is believable because the model leaves out much of what technicians actually do (lavatory
-and ground-power service, crew cars, catering, moving aircraft in hangars), so real technicians would
-be busier and our headcounts are a lower bound. Called-ahead jets are met at the spot, as they are in
-practice. The baseline's long piston waits fall in the afternoon and early evening, which matches
-Luca's own 30-minute wait at around 18:00. The inputs we trust least are the 50% market share, the
-service times and the share of aircraft that ask for fuel; none of them is measured. They also matter
-most: 20% more traffic is enough to push the recommended schedule past the piston standard (Section 6.6).
+**Do the results look realistic?** Mostly, yes. Our first reaction to six technicians was that it
+sounded like a lot for one FBO. But six is the total across 24 hours: never more than four are on
+duty at once, and one overnight, which is about what we see on the ramp. Jets get met at the spot,
+the way they are in real life, and the long piston waits in the baseline fall in the late afternoon,
+which lines up with Luca's 30-minute wait for fuel around 18:00. Technicians are busy only 35–41% of
+the time in the model, but real line techs also do lav and GPU service, crew cars, catering and
+hangar moves, none of which we model, so our headcounts are a floor. The inputs we trust least are
+the 50% market share, the service times and how often aircraft ask for fuel. None of them is
+measured, and they matter: 20% more traffic is enough to push the recommended schedule past the
+piston standard.
 
 ## 8. Limitations and further work
 
@@ -529,108 +527,66 @@ most: 20% more traffic is enough to push the recommended schedule past the pisto
 
 ## 9. Reflection
 
-_[DRAFT: Claude's first pass from our work together. Luca and Patrick to edit into our own words.]_
+### 9.1 Design decisions
 
-### 9.1 Major design decisions
-
-- **A hand-written event-list simulation.** The course asks for the methods to be implemented, so
-  every random variate, the arrival process and the event loop are our own code (Section 4).
-- **Data where we had it, labeled assumptions where we did not.** Volumes, hourly patterns, class mix
-  and day-to-day variation come from OpenSky. Every other input is tagged as published or assumed in
-  `config.yaml`, and each modeling choice with a real alternative is logged in `DECISIONS.md` with the
-  options we rejected (40 entries).
-- **Two separate service standards instead of one cost.** We first scored schedules mainly by cost,
-  with an assumed penalty per late departure. Since that penalty is a guess, we made departures (95% on
-  time) and arrival waits (tiered by call-ahead) hard standards, and kept cost as the thing to minimize.
-- **Exact search instead of a heuristic.** A simple lower bound on cost made it possible to enumerate
-  every shift pattern and prove the optimum for the sampled days, rather than hoping a local search
-  found it.
-- **Common random numbers and hold-out days.** Every schedule sees the same simulated days, and every
-  reported number comes from days the search never saw.
-- **Realism from the ramp.** Call-ahead jets, quick turns versus deferred fuel, the drive to the old
-  T-hangars and the FedEx feeders all came from Luca's experience as a pilot at Oakland, and several of
-  them changed the answer.
+We wrote the simulation ourselves: thinning for arrivals, inversion and acceptance–rejection for the
+random variates, and an event-list loop. Inputs come from the OpenSky data where we had it; everything
+else is tagged as published or assumed in `config.yaml`, and every modeling choice with a real
+alternative is logged in `DECISIONS.md`. Instead of pricing everything into one cost, we held
+schedules to hard service standards and minimized cost within them, since the late-departure penalty
+was a guess. We searched every shift pattern exactly, using a cost bound to know when to stop, ran
+every schedule on the same simulated days, and reported results on days the search never saw. A lot
+of the model's realism (call-ahead jets, quick turns, the old T-hangars, the FedEx feeders) came
+straight from flying out of Oakland.
 
 ### 9.2 Challenges
 
-- **Getting the data.** OpenSky's historical database needed an access request. Until it came through we
-  pulled arrivals from the regular API under a daily credit limit, two days at a time. Departures came
-  later, once access was granted. ADS-B also misses some aircraft, mostly pistons, so the counts are a
-  lower bound.
-- **Deciding what counts as FBO traffic.** Airline, cargo and helicopter flights had to be removed by
-  callsign and aircraft type, and some cases needed judgment: JSX runs from its own terminal, local
-  training flights are fueled by the FBOs, and the FedEx feeders, which our filter removed, turn out to
-  park overnight at Signature. We handled the uncertain ones as sensitivity scenarios.
-- **A dispatch rule that backfired.** Earliest-deadline-first is the textbook choice, yet our first
-  version did worse than first come, first served. Treating every newly landed aircraft as due within
-  15 minutes made it outrank departure work that was about to run late. Sweeping that allowance
-  (Appendix B) and then re-running the full search under each rule (Section 6.2) fixed it.
-- **A validation test that failed.** One of eight M/M/k confidence intervals missed on the first run.
-  Running more replications showed the simulator had no bias, and that with eight intervals one miss is
-  expected by chance; the fix was a Bonferroni correction, not a code change.
-- **Search size.** With arrival standards, the event day needs eight to ten technicians, which means
-  hundreds of thousands of shift patterns. Caching, a reduced truck search space and parallel
-  evaluation brought one schedule to about 0.16 seconds for 200 days.
-- **Assumptions that turned out to be wrong.** Our first feeder scenario had a technician park every
-  feeder on arrival, which made the feeders look expensive. Luca pointed out that they land empty, need
-  nothing on arrival and are fueled overnight; with that corrected, they hardly matter (Section 6.6).
+- **Data.** We pulled six months of arrivals through OpenSky's regular API, two days at a time under
+  a daily credit limit, until historical database access came through for departures. Deciding what
+  counts as FBO traffic (airlines, JSX, training flights, FedEx feeders) took judgment, and we
+  turned the uncertain cases into scenarios.
+- **A dispatch rule that backfired.** Earliest-deadline-first did worse than first come, first served
+  at first, because every new arrival jumped ahead of departure work that was about to run late.
+  Giving arrivals a 60-minute allowance fixed it.
+- **Getting the domain right.** Some of our first assumptions were wrong. For example, we had a tech
+  parking every FedEx feeder as it landed, which made them look expensive. In reality they come back
+  empty and get fueled overnight, and once we fixed that they barely mattered.
 
-### 9.3 What we learned
+### 9.3 Takeaways
 
-- **When people work matters more than how many.** The same four technicians range from 51% to 92%
-  on-time depending only on start times. Staffing to the shape of demand matters more than adding staff.
-- **The answer is only as good as the service standard.** In our draft the optimum was four technicians.
-  Once arrivals had to be met within minutes, as pilots expect, it became six; holding pistons to the
-  jet standard would make it seven. Choosing what to measure turned out to matter more than the
-  optimizer.
-- **Small rule changes can be worth real money.** The dispatch allowance costs nothing to change and
-  moved cost by $39–152 a day.
-- **Queueing formulas are a starting point.** SIPP was easy to compute and overstaffed by $350–480 a
-  day, because it cannot see deadlines, two-resource jobs or 8-hour shifts.
-- **Variance reduction and honest reporting are not optional.** Common random numbers made differences
-  of a few dollars a day detectable, and the hold-out days kept us from reporting the optimistic
-  in-sample cost of whichever schedule happened to win.
-- **Domain knowledge changes models.** The most important model changes came from asking how the ramp
-  actually works, not from the mathematics.
+- **When people work matters more than how many.** Four technicians range from 51% to 92% on time
+  just by moving their start times.
+- **The service standard drives the answer.** Our draft said four technicians. Once arrivals had to
+  be met within minutes, like pilots expect, it became six.
+- **Simple formulas aren't enough here.** SIPP overstaffed by $350–480 a day because it can't see
+  deadlines, two-resource jobs or 8-hour shifts.
+- **Knowing the operation matters as much as the math.** The biggest improvements to the model
+  came from asking how the ramp actually works.
 
-### 9.4 Software: how it works, alternatives and trade-offs
+### 9.4 Software and alternatives
 
-The simulator is plain Python. NumPy supplies only Uniform(0,1) random numbers; thinning, inversion and
-acceptance–rejection turn them into arrivals, service times and fuel quantities. The core is an event
-list kept in a binary heap (Python's `heapq`): the loop takes the next event, updates the state, and
-runs the dispatcher. All randomness for a day is generated before the simulation starts, which is what
-makes common random numbers exact. Python's `multiprocessing` evaluates schedules in parallel, pandas
-collects results, SciPy is used only for confidence intervals, test statistics and the small integer
-program that covers SIPP's hourly requirement with 8-hour shifts, and matplotlib draws the figures.
-The report is built from Markdown with pandoc and LaTeX, and `run_all.sh` regenerates every number.
+The simulator is plain Python. NumPy supplies only uniform random numbers, and everything else is
+our own code: the variate generators, the arrival process, and an event list kept in a heap
+(`heapq`). Each day's randomness is generated before the simulation runs, which makes common random
+numbers exact. `multiprocessing` evaluates schedules in parallel (about 0.16 s per schedule for 200
+days), SciPy is used only for confidence intervals, tests and SIPP's small shift-cover integer
+program, and `run_all.sh` regenerates every result. SimPy would have hidden the event list and been
+quicker to write, and tools like Arena or AnyLogic give built-in animation, but both are harder to
+test and to run thousands of times inside a search. Simulation-optimization methods (ranking and
+selection, OptQuest-style heuristics) would scale to bigger problems than our exact enumeration but
+can't prove the optimum. SIPP is fast but misses what matters here. We chose transparency and exact
+answers over speed of building.
 
-Other approaches would work. **SimPy**, a process-based library, would let us write each aircraft as a
-process and hide the event list, which is quicker to write but less transparent, and the course asked
-for the methods themselves. **Commercial tools** (Arena, Simio, AnyLogic) offer drag-and-drop models and
-built-in animation, which suits communicating with an FBO manager, but they are harder to version,
-test and run thousands of times in a search. For the optimization, **simulation-optimization methods**
-(ranking and selection, or search heuristics such as OptQuest) scale to larger problems than our exact
-enumeration, but give no proof of optimality; enumeration with a bound was possible only because the
-schedule space is small. **Analytical staffing** (SIPP and its lagged version) is fast and needs no
-simulation, but, as Section 6.5 shows, misses the features that drive this problem. Our choice traded
-speed of building for transparency, testability and exact answers.
+### 9.5 Fit with the class and the field
 
-### 9.5 How the project fits the class and the field
-
-_[DRAFT: add lecture numbers.]_ The project uses most of the course's toolkit. It generates arrivals
-by thinning a non-homogeneous Poisson process, draws variates by inversion and by acceptance–rejection,
-and runs a discrete-event simulation with an event list. It validates the simulator against Erlang C
-and Little's law. It uses output analysis (independent replications and confidence intervals, sample
-size planning), and common random numbers for variance reduction. In IEOR terms, it is a workforce
-scheduling problem with time-varying, stochastic demand: the same structure as staffing call centers,
-hospitals and airport ground handling. It shows the field's usual progression: a queueing
-approximation (SIPP) gives a quick answer, simulation tests it against the real constraints, and
-optimization on top of the simulation finds a better schedule. And it shows that the hardest modeling
-decision is often what to optimize: the service standard set the answer more than any parameter did.
+The project uses most of the course toolkit: thinning for a non-homogeneous Poisson process,
+inversion and acceptance–rejection, discrete-event simulation, validation against Erlang C and
+Little's law, output analysis with confidence intervals, and common random numbers. It is a
+workforce scheduling problem under time-varying demand, the same structure as call centers,
+hospitals and airport ground handling, and it follows the usual IEOR path: a queueing approximation
+for a first answer, simulation to test it, and optimization on top of the simulation to beat it.
 
 ## AI-use disclosure
-
-**[TEAM: review and finalize this disclosure.]**
 
 We built this project in collaboration with Claude (Anthropic), used through Claude Code. We set the
 problem, the model specification, the required methods and the domain judgments, such as which

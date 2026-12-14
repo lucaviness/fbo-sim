@@ -32,9 +32,9 @@ matter more than sophistication. Explain choices in plain language.
    `results/`. Do not hand-edit files in `results/`. Fixed seeds only (see README).
 6. **Common random numbers** when comparing schedules; report chosen schedules on the hold-out
    replications (100000+), not the search replications.
-7. **Reflection and realism sections are ours.** Claude wrote a first draft of the realism check and
-   Section 9 at our request (13 Dec), marked _[DRAFT]_. Do not change them further without asking,
-   and never invent experiences, opinions or lecture references for us.
+7. **Reflection, realism check and AI disclosure are ours.** Claude wrote them in Luca's voice at his
+   request (13 Dec) and we accepted them. Do not change them without asking, and never invent
+   experiences, opinions or lecture references for us.
 8. **Log decisions.** Any modeling choice with a real alternative gets a `DECISIONS.md` entry:
    decision, alternatives, why.
 9. If something in the spec or the code is wrong or infeasible, say so; do not work around it quietly.
