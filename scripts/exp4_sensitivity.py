@@ -17,6 +17,7 @@ from src.search import enumerate_optimum, truck_options
 
 REOPT_REPS = 100
 EVENT_DAY_REPS = 50      # event day needs 8-10 techs (hundreds of thousands of patterns); its pick is still judged on 200 hold-out days (D-37)
+EVENT_DAY_CAP = 9        # search the event day up to 9 techs only (D-40): 10 techs alone is ~960,000 combinations
 
 
 def scenarios(cfg):
@@ -53,8 +54,16 @@ def main():
                         {"scenario": name, "schedule": label(starts), "jeta_trucks": trucks["JetA"],
                          "avgas_trucks": trucks["100LL"], "n_techs": sum(starts.values())})
         t0 = time.time()
-        _, b = enumerate_optimum(c, truck_options(c), n_reps=EVENT_DAY_REPS if name == "busy event day" else REOPT_REPS,
+        event = name == "busy event day"
+        cs = c.override({"shifts.tech_cap": EVENT_DAY_CAP}) if event else c
+        _, b = enumerate_optimum(cs, truck_options(c), n_reps=EVENT_DAY_REPS if event else REOPT_REPS,
                                 weekend=weekend, log=lambda m: print(f"  {name}: {m}", flush=True))
+        if b is None:                                   # nothing up to the cap meets all standards
+            rows.append({"case": "re-optimized", "scenario": name, "schedule": f"none with up to {cs.shifts.tech_cap} techs",
+                         "n_techs": None})
+            print(f"{name}: no schedule with up to {cs.shifts.tech_cap} techs meets all standards", flush=True)
+            pd.DataFrame(rows).to_csv(out("exp4_sensitivity.csv"), index=False)
+            continue
         starts, trucks = b[0], b[1]
         rows.append(ci_row("re-optimized", run_on_demands(c, fresh, staff_of(c, starts), trucks)) |
                     {"scenario": name, "schedule": label(starts), "jeta_trucks": trucks["JetA"],
@@ -70,7 +79,7 @@ def main():
                                              ("total_cost", "total_cost_hw", "Total cost, USD per day", "exp4_cost.png", 1)]:
         fig, ax = plt.subplots(figsize=(7, 4.6))
         for i, cs in enumerate(cases):
-            d = df[df.case == cs].set_index("scenario").loc[names]
+            d = df[df.case == cs].set_index("scenario").reindex(names)
             y = [len(names) - 1 - k + (1 - i) * 0.22 for k in range(len(names))]
             ax.errorbar(scale * d[metric], y, xerr=scale * d[hw], fmt="o", ms=5, color=P.SERIES[i], lw=1.5, capsize=0, label={"baseline": "Baseline", "exp3 optimum": "Cost optimum (base weekday)", "re-optimized": "Re-optimized for scenario"}[cs])
         if metric == "on_time":
