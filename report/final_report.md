@@ -344,7 +344,10 @@ costs $61 ± 41 a day more, and for that it gets 2.3 more points of on-time depa
 90th-percentile piston wait from 22.9 to 7.3 minutes. Three things make it work (Figure 5). The day
 shift is split between 06:00 and 07:00, a 10:00 start covers the late morning, and the 13:00 and
 14:00 starts overlap so that four technicians are on duty through the 13:00–15:00 peak. At no time
-are more than four on duty. The ten cheapest schedules all have six technicians and cost within $10
+are more than four on duty. That shape follows, almost step for step, the number of arriving aircraft
+that need a technician at the same moment on a busy day (dashed line in Figure 5), while the
+baseline's flat two technicians fall short of it from 10:00 to 20:00. The one remaining gap, from
+18:00 to 20:00, is where the recommended schedule's piston waits are longest (Figure 3). The ten cheapest schedules all have six technicians and cost within $10
 of each other, so the exact start hours matter less than the overall shape. The second Jet-A truck
 does not earn its keep on a normal day: it runs under 10% of the time and costs $150.
 
@@ -354,7 +357,7 @@ unannounced arrivals wait more than 10 minutes. Its tightest hours are the shoul
 and from 18:00 to 21:00, 10–16% of unannounced arrivals wait longer than 10 minutes. The daily
 standard is still met, but those are the hours to watch if traffic grows.
 
-![The baseline, recommended and robust schedules. Bars along the top of each panel are individual 8-hour shifts, labeled by start time. Below them, the navy line is the number of technicians on duty and the gray area is the average workload, in technician-hours of work per hour. Staffing sits well above the average workload because work arrives in random bursts and arriving aircraft must be met within minutes, not on average over the hour.](../results/fig_schedules.pdf)
+![The baseline, recommended and robust schedules. Bars along the top of each panel are individual 8-hour shifts, labeled by start time. Below them, the navy line is the number of technicians on duty. The dashed line shows how many arriving aircraft need a technician at the same moment (parking or quick-turn fuel), at the busiest moment of each hour on a busy day (90th percentile over 200 days); it depends only on traffic, so it is the same in every panel. The gray area is the average workload in technician-hours per hour. Staffing has to follow the dashed line, not the average, because arrivals bunch up and must be met within minutes; departure work can wait for its deadline and fills the gaps.](../results/fig_schedules.pdf)
 
 ### 6.4 The piston standard decides the headcount
 
