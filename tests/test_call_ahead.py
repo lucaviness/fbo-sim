@@ -67,3 +67,35 @@ def test_old_random_streams_unchanged_by_new_stream():
     ss = np.random.SeedSequence([174, 3]).spawn(5)
     for name, s in zip(["arr_t", "dep_t", "arr_attr", "dep_attr", "day"], ss):
         assert a[name].random() == np.random.default_rng(s).random()
+
+
+def test_old_t_hangar_drive_added_to_piston_fuel_only():
+    cfg = load_config()
+    far = cfg.override({"demand.p_remote": [1.0, 1.0, 1.0, 1.0]})
+    near = cfg.override({"demand.p_remote": [0.0, 0.0, 0.0, 0.0]})
+    a, _ = generate_demand(far, 5)
+    b, _ = generate_demand(near, 5)
+    assert len(a) == len(b)
+    for x, y in zip(a, b):
+        extra = 2 * cfg.service.remote_drive_min if x.kind == "fuel" else 0.0
+        assert abs((x.dur - y.dur) - extra) < 1e-9       # same aircraft, same draws; only the drive differs
+
+
+def test_wait_cost_rates_average_to_base_rate_and_rank_by_stake():
+    from src.metrics import wait_cost_rates
+    cfg = load_config()
+    r = wait_cost_rates(cfg)
+    p = np.asarray(cfg.demand.class_probs) / np.sum(cfg.demand.class_probs)
+    assert abs(p @ r - cfg.costs.arrival_wait_per_min) < 1e-9
+    assert r[0] < r[1] < r[2] < r[3]                     # a large jet waiting costs the most
+
+
+def test_tiered_wait_metrics():
+    from src.metrics import replication_metrics
+    cfg = load_config()
+    called = Job(0, "park", "arr", 0, 95.0, 10.0, prio_deadline=100.0, ready=100.0, announce=70.0, cls=3)
+    unann = Job(1, "park", "arr", 1, 100.0, 10.0, prio_deadline=115.0, ready=100.0, cls=0)
+    res = simulate([called, unann], staff=1, trucks={}, rule="edf_fcfs")
+    m = replication_metrics(res, cfg, [1] * 24, {"JetA": 1, "100LL": 1})
+    assert m["p90_wait_called"] == 0.0                   # tech was at the spot
+    assert m["p90_wait_unannounced"] == 10.0             # tech busy with the jet until 110

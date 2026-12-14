@@ -2,7 +2,7 @@
 
 A schedule = {start_hour: n_techs} + truck counts. Objective: mean daily total cost
 (labor + trucks + late-departure penalties + arrival-wait cost), subject to mean on-time share
->= target and mean daily 90th-percentile arrival wait <= target_p90_wait (D-33). Enumerate by total techs n = n_min, n_min+1, ...  Any schedule with n techs costs at
+>= target and the tiered 90th-percentile arrival-wait targets (D-33). Enumerate by total techs n = n_min, n_min+1, ...  Any schedule with n techs costs at
 least n * 8 h * wage + cheapest truck fleet, so once that lower bound exceeds the best feasible
 cost found, no larger n can win and we stop. The result is the exact optimum of the
 sample-average problem on the search replications (not a heuristic).
@@ -47,12 +47,13 @@ def _eval(task):
     cfg = _W["cfg"]
     df = run_on_demands(cfg, _W["dem"], staffing_from_starts(starts, cfg.shifts.shift_hours), trucks, rule)
     return (starts, trucks, float(df["total_cost"].mean()), float(np.nanmean(df["on_time"])),
-            float(df["mean_wait"].mean()), float(df["p90_wait"].mean()))
+            float(df["mean_wait"].mean()), float(np.nanmean(df["p90_wait_called"])),
+            float(np.nanmean(df["p90_wait_unannounced"])))
 
 
 def enumerate_optimum(cfg, truck_options, n_reps=None, first_rep=0, weekend=False, rule="edf_fcfs",
                       processes=None, log=print):
-    """Returns (list of all evaluated rows, best row). Row = (starts, trucks, cost, on_time, wait, p90 wait)."""
+    """Returns (list of all evaluated rows, best row). Row = (starts, trucks, cost, on_time, wait, p90 wait called-ahead, p90 wait unannounced)."""
     sh, c = cfg.shifts, cfg.costs
     n_reps = cfg.run.n_reps if n_reps is None else n_reps
     per_tech = sh.shift_hours * c.labor_per_tech_hour
@@ -77,8 +78,14 @@ def enumerate_optimum(cfg, truck_options, n_reps=None, first_rep=0, weekend=Fals
     return rows, best
 
 
+def meets_targets(on_time, p90_called, p90_unann, costs):
+    """Service targets (D-33): departures on time, and arrivals met quickly (tiered by call-ahead)."""
+    return (on_time >= costs.target_on_time and p90_called <= costs.target_p90_wait_called
+            and p90_unann <= costs.target_p90_wait_unannounced)
+
+
 def feasible(row, costs):
-    return row[3] >= costs.target_on_time and row[5] <= costs.target_p90_wait
+    return meets_targets(row[3], row[5], row[6], costs)
 
 
 def truck_options(cfg, max_jeta=3, max_100ll=2):

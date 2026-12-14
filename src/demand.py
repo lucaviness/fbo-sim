@@ -31,7 +31,7 @@ def hourly_counts(cfg, weekend=False, departures=False):
 def rep_streams(master_seed, rep):
     ss = np.random.SeedSequence([master_seed, rep])
     # "arr_extra" was added later (call-ahead, quick turn); spawn keys of the first five are unchanged
-    names = ["arr_t", "dep_t", "arr_attr", "dep_attr", "day", "arr_extra"]
+    names = ["arr_t", "dep_t", "arr_attr", "dep_attr", "day", "arr_extra", "dep_extra"]
     return dict(zip(names, (np.random.default_rng(s) for s in ss.spawn(len(names)))))
 
 
@@ -82,30 +82,33 @@ def generate_demand(cfg, rep, weekend=False):
         wants = ra.random() < d.p_fuel_on_arrival[c]
         calls = rx.random() < d.p_call_ahead[c]          # both drawn for every arrival (stream stays in step)
         quick = rx.random() < d.p_quick_turn[c]
+        remote = rx.random() < d.p_remote[c]             # parked at the old T-hangars (D-34)
         fj = None
         if wants:
             g = gallons(cfg, ra, c)
+            drive = 2 * s.remote_drive_min if remote else 0.0
             fdl = t + (tgt if quick else s.defer_window_min)   # no quick turn: fold into quieter time (D-32)
-            fj = new("fuel", "arr", ("a", i), None, dm * fuel_time(cfg, c, g), ftype=d.fuel_type[c],
-                     prio_deadline=fdl, deferred=not quick)  # release set when parking ends; clock from arrival (D-07)
+            fj = new("fuel", "arr", ("a", i), None, dm * fuel_time(cfg, c, g) + drive, ftype=d.fuel_type[c],
+                     prio_deadline=fdl, deferred=not quick, cls=c)  # release set when parking ends; clock from arrival (D-07)
         if calls:                                          # call-ahead (D-31): tech walks out before touchdown
             new("park", "arr", ("a", i), max(t - d.call_ahead_walkout_min, -W), park, prio_deadline=t, follow=fj,
-                ready=t, announce=t - d.call_ahead_min)
+                ready=t, announce=t - d.call_ahead_min, cls=c)
         else:
-            new("park", "arr", ("a", i), t, park, prio_deadline=t + tgt, follow=fj, ready=t)
+            new("park", "arr", ("a", i), t, park, prio_deadline=t + tgt, follow=fj, ready=t, cls=c)
 
     # ---- scheduled departures: NHPP by thinning on the departure profile; jobs released one lead time before
     fd, lmaxd = hourly_rate_fn(hourly_counts(cfg, weekend, departures=True) * mult)
     t_dep = thin_nhpp(fd, lmaxd, -W, DAY, rs["dep_t"])
-    rd = rs["dep_attr"]
+    rd, ry = rs["dep_attr"], rs["dep_extra"]
     for i, D in enumerate(t_dep):
         c = V.discrete_inv(rd, d.class_probs)
         js = V.discrete_inv(rd, d.dep_jobset_probs)        # 0 fuel, 1 tow, 2 both
         lead = d.lead_min + V.truncated_exponential_inv(rd, d.lead_mean_excess, d.lead_max - d.lead_min)
         rel = max(D - lead, -W)
+        drive = 2 * s.remote_drive_min if ry.random() < d.p_remote[c] else 0.0   # old T-hangars (D-34)
         if js in (0, 2):
             g = gallons(cfg, rd, c)
-            new("fuel", "dep", ("d", i), rel, dm * fuel_time(cfg, c, g), ftype=d.fuel_type[c], deadline=D)
+            new("fuel", "dep", ("d", i), rel, dm * fuel_time(cfg, c, g) + drive, ftype=d.fuel_type[c], deadline=D, cls=c)
         if js in (1, 2):
-            new("tow", "dep", ("d", i), rel, dm * V.uniform_inv(rd, s.tow_min, s.tow_max), deadline=D)
+            new("tow", "dep", ("d", i), rel, dm * V.uniform_inv(rd, s.tow_min, s.tow_max), deadline=D, cls=c)
     return jobs, {"n_arr": len(t_arr), "n_dep": len(t_dep)}

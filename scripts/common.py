@@ -14,7 +14,8 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 RESULTS = os.path.join(ROOT, "results")
 os.makedirs(RESULTS, exist_ok=True)
 FRESH = 100_000          # first replication id of the hold-out set (never used for searching)
-REPORT_COLS = ["on_time", "n_late", "mean_wait", "p90_wait", "tech_util", "util_JetA", "util_100LL",
+REPORT_COLS = ["on_time", "n_late", "mean_wait", "p90_wait", "p90_wait_called", "p90_wait_unannounced",
+               "deferred_in_window", "quick_turn_minutes", "tech_util", "util_JetA", "util_100LL",
                "labor_cost", "truck_cost", "penalty_cost", "wait_cost", "total_cost"]
 
 

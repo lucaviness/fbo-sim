@@ -27,10 +27,10 @@ DONE, RELEASE, TICK, ANNOUNCE = 0, 1, 2, 3
 
 class Job:
     __slots__ = ("id", "kind", "origin", "ac", "release", "dur", "ftype", "deadline",
-                 "prio_deadline", "follow", "start", "finish", "ready", "announce", "deferred")
+                 "prio_deadline", "follow", "start", "finish", "ready", "announce", "deferred", "cls")
 
     def __init__(self, id, kind, origin, ac, release, dur, ftype=None, deadline=None,
-                 prio_deadline=None, follow=None, ready=None, announce=None, deferred=False):
+                 prio_deadline=None, follow=None, ready=None, announce=None, deferred=False, cls=None):
         self.id = id
         self.kind = kind            # 'park' | 'fuel' | 'tow'
         self.origin = origin        # 'arr' (arrival stream) | 'dep' (scheduled departure)
@@ -44,6 +44,7 @@ class Job:
         self.ready = ready          # park jobs: touchdown time (a tech starting earlier waits at the spot)
         self.announce = announce    # call-ahead time (None = unannounced)
         self.deferred = deferred    # fuel without quick turn: may be folded into quieter time
+        self.cls = cls              # aircraft class index (0 piston .. 3 large jet)
         self.start = None
         self.finish = None
 

@@ -5,6 +5,25 @@ import numpy as np
 DAY = 1440.0
 
 
+def expected_gallons(cfg, c, n=20001):
+    """Mean of the truncated gamma used for gallons (numerical integration of the density)."""
+    s = cfg.service
+    k, th, lo, hi = s.gallons_shape[c], s.gallons_scale[c], s.gallons_lo[c], s.gallons_hi[c]
+    x = np.linspace(lo, hi, n)
+    f = x ** (k - 1) * np.exp(-x / th)
+    return float(np.trapezoid(x * f, x) / np.trapezoid(f, x))
+
+
+def wait_cost_rates(cfg):
+    """USD per minute of arrival wait, by class (D-35). Proportional to the fuel margin at stake on a
+    fueling visit (expected gallons x margin per gallon), scaled so that the average over arriving
+    aircraft equals costs.arrival_wait_per_min. A jet kept waiting costs more than a piston."""
+    d, c = cfg.demand, cfg.costs
+    stake = np.array([expected_gallons(cfg, k) * c.fuel_margin[d.fuel_type[k]] for k in range(len(d.class_probs))])
+    p = np.asarray(d.class_probs, float) / np.sum(d.class_probs)
+    return c.arrival_wait_per_min * stake / float(p @ stake)
+
+
 def replication_metrics(res, cfg, staff, trucks):
     c = cfg.costs
     jobs = res.jobs
@@ -19,8 +38,11 @@ def replication_metrics(res, cfg, staff, trucks):
     on_time = (n_dep - n_late) / n_dep if n_dep else float("nan")
     # --- arrival wait to start parking (arrivals that arrive in the measured day)
     # wait = time from touchdown until a tech starts parking it (0 if a tech was already at the spot)
-    waits = [max(0.0, j.start - j.ready) for j in jobs
-             if j.kind == "park" and 0.0 <= j.ready < DAY and j.start is not None]
+    parked = [j for j in jobs if j.kind == "park" and 0.0 <= j.ready < DAY and j.start is not None]
+    waits = [max(0.0, j.start - j.ready) for j in parked]
+    w_called = [max(0.0, j.start - j.ready) for j in parked if j.announce is not None]
+    w_unann = [max(0.0, j.start - j.ready) for j in parked if j.announce is None]
+    rates = wait_cost_rates(cfg)
     n_unparked = sum(1 for j in jobs if j.kind == "park" and 0.0 <= j.ready < DAY and j.start is None)
     # deferred (no quick turn) fuel: share finished within the deferral window
     dfr = [j.finish is not None and j.finish <= j.prio_deadline for j in jobs
@@ -47,11 +69,13 @@ def replication_metrics(res, cfg, staff, trucks):
     tech_hours = staff_min / 60.0
     labor = tech_hours * c.labor_per_tech_hour
     penalty = n_late * c.late_departure
-    wait_cost = float(np.sum(waits)) * c.arrival_wait_per_min
+    wait_cost = float(sum(max(0.0, j.start - j.ready) * rates[j.cls] for j in parked))
     truck_cost = sum(n * c.truck_per_day[k] for k, n in trucks.items())
     out = {
         "on_time": on_time, "n_dep": n_dep, "n_late": n_late,
-        "mean_wait": mean_wait, "p90_wait": p90_wait, "n_arr": len(waits) + n_unparked,
+        "mean_wait": mean_wait, "p90_wait": p90_wait,
+        "p90_wait_called": float(np.percentile(w_called, 90)) if w_called else float("nan"),
+        "p90_wait_unannounced": float(np.percentile(w_unann, 90)) if w_unann else float("nan"), "n_arr": len(waits) + n_unparked,
         "tech_util": tech_util,
         "deferred_in_window": float(np.mean(dfr)) if dfr else float("nan"),
         "quick_turn_minutes": float(np.mean(qt)) if qt else float("nan"),
