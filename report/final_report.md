@@ -195,7 +195,7 @@ considered are logged in `DECISIONS.md`.
 
 ## 4. Methods
 
-Everything below is written by hand in Python. No simulation or distribution-sampling library is
+Everything below is implemented from scratch in Python. No simulation or distribution-sampling library is
 used, and NumPy supplies only Uniform(0,1) numbers.
 
 **Thinning for arrivals** (`src/arrivals.py`). To generate a non-homogeneous Poisson process with
@@ -529,7 +529,7 @@ piston standard.
 
 ### 9.1 Design decisions
 
-We wrote the simulation ourselves: thinning for arrivals, inversion and acceptance–rejection for the
+The simulation is built from scratch, with no simulation library: thinning for arrivals, inversion and acceptance–rejection for the
 random variates, and an event-list loop. Inputs come from the OpenSky data where we had it; everything
 else is tagged as published or assumed in `config.yaml`, and every modeling choice with a real
 alternative is logged in `DECISIONS.md`. Instead of pricing everything into one cost, we held
@@ -541,7 +541,7 @@ straight from flying out of Oakland.
 
 ### 9.2 Challenges
 
-- **Data.** We pulled six months of arrivals through OpenSky's regular API, two days at a time under
+- **Data.** Six months of arrivals had to come through OpenSky's regular API, two days at a time under
   a daily credit limit, until historical database access came through for departures. Deciding what
   counts as FBO traffic (airlines, JSX, training flights, FedEx feeders) took judgment, and we
   turned the uncertain cases into scenarios.
@@ -566,7 +566,7 @@ straight from flying out of Oakland.
 ### 9.4 Software and alternatives
 
 The simulator is plain Python. NumPy supplies only uniform random numbers, and everything else is
-our own code: the variate generators, the arrival process, and an event list kept in a heap
+implemented in the project: the variate generators, the arrival process, and an event list kept in a heap
 (`heapq`). Each day's randomness is generated before the simulation runs, which makes common random
 numbers exact. `multiprocessing` evaluates schedules in parallel (about 0.16 s per schedule for 200
 days), SciPy is used only for confidence intervals, tests and SIPP's small shift-cover integer
