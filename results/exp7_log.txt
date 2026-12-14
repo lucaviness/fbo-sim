@@ -1,0 +1,90 @@
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 280 candidates still pass
+  longer jet fueling: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 297 candidates still pass
+  longer jet fueling: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 234 candidates still pass
+  longer jet fueling: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 211 candidates still pass
+  longer jet fueling: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 200 candidates still pass
+  longer jet fueling: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 173 candidates still pass
+  longer jet fueling: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 181 candidates still pass
+  longer jet fueling: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 137 candidates still pass
+  longer jet fueling: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 114 candidates still pass
+  longer jet fueling: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 102 candidates still pass
+  longer jet fueling: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 69 candidates still pass
+  longer jet fueling: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 35 candidates still pass
+  longer jet fueling: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 4 candidates still pass
+  longer jet fueling: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 0 candidates still pass
+  base (weekday): 300 candidates still pass
+  demand -20%: 300 candidates still pass
+  demand +20%: 74 candidates still pass
+  longer jet fueling: 64 candidates still pass
+  JSX handled by our FBO: 24 candidates still pass
+  more variable days (cv 0.3): 24 candidates still pass
+  weekend: 24 candidates still pass
+robust schedule: 06:00x2 08:00x1 11:00x1 14:00x2 22:00x1 {'100LL': 1, 'JetA': 2} (checked 4800 candidates)
+base (weekday)               baseline      06:00x2 14:00x2 22:00x1                  on time 96.6±0.8  p90 wait called 0.2 unann 22.9  cost 2422±50
+base (weekday)               exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 on time 98.9±0.3  p90 wait called 0.1 unann 7.3  cost 2483±21
+base (weekday)               robust        06:00x2 08:00x1 11:00x1 14:00x2 22:00x1  on time 99.7±0.2  p90 wait called 0.0 unann 3.6  cost 2942±10
+demand -20%                  baseline      06:00x2 14:00x2 22:00x1                  on time 98.4±0.5  p90 wait called 0.1 unann 14.3  cost 2290±27
+demand -20%                  exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 on time 99.6±0.2  p90 wait called 0.1 unann 4.5  cost 2433±9
+demand -20%                  robust        06:00x2 08:00x1 11:00x1 14:00x2 22:00x1  on time 99.8±0.1  p90 wait called 0.0 unann 1.9  cost 2930±6
+demand +20%                  baseline      06:00x2 14:00x2 22:00x1                  on time 90.6±1.8  p90 wait called 0.4 unann 41.5  cost 2945±145
+demand +20%                  exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 on time 98.3±0.4  p90 wait called 0.0 unann 12.1  cost 2548±31
+demand +20%                  robust        06:00x2 08:00x1 11:00x1 14:00x2 22:00x1  on time 99.3±0.2  p90 wait called 0.0 unann 6.9  cost 2977±17
+busy event day               baseline      06:00x2 14:00x2 22:00x1                  on time 52.8±2.8  p90 wait called 2.5 unann 210.4  cost 6933±330
+busy event day               exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 on time 69.6±2.7  p90 wait called 0.2 unann 51.4  cost 5460±304
+busy event day               robust        06:00x2 08:00x1 11:00x1 14:00x2 22:00x1  on time 95.2±1.1  p90 wait called 0.1 unann 26.4  cost 3433±127
+longer jet fueling           baseline      06:00x2 14:00x2 22:00x1                  on time 82.2±2.4  p90 wait called 0.2 unann 50.8  cost 3347±168
+longer jet fueling           exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 on time 88.0±1.6  p90 wait called 0.1 unann 14.7  cost 3174±116
+longer jet fueling           robust        06:00x2 08:00x1 11:00x1 14:00x2 22:00x1  on time 97.2±0.5  p90 wait called 0.1 unann 7.0  cost 3103±38
+JSX handled by our FBO       baseline      06:00x2 14:00x2 22:00x1                  on time 84.0±2.2  p90 wait called 0.5 unann 64.1  cost 3496±194
+JSX handled by our FBO       exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 on time 96.2±0.8  p90 wait called 0.0 unann 17.2  cost 2721±73
+JSX handled by our FBO       robust        06:00x2 08:00x1 11:00x1 14:00x2 22:00x1  on time 98.9±0.3  p90 wait called 0.0 unann 9.4  cost 3007±24
+more variable days (cv 0.3)  baseline      06:00x2 14:00x2 22:00x1                  on time 92.8±1.8  p90 wait called 0.1 unann 36.6  cost 2832±191
+more variable days (cv 0.3)  exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 on time 98.4±0.7  p90 wait called 0.1 unann 8.3  cost 2560±91
+more variable days (cv 0.3)  robust        06:00x2 08:00x1 11:00x1 14:00x2 22:00x1  on time 99.5±0.2  p90 wait called 0.0 unann 4.6  cost 2962±21
+weekend                      baseline      06:00x2 14:00x2 22:00x1                  on time 97.2±0.7  p90 wait called 0.1 unann 20.1  cost 2371±41
+weekend                      exp3 optimum  06:00x1 07:00x1 10:00x1 13:00x1 14:00x1 22:00x1 on time 99.1±0.3  p90 wait called 0.0 unann 5.1  cost 2464±15
+weekend                      robust        06:00x2 08:00x1 11:00x1 14:00x2 22:00x1  on time 99.7±0.1  p90 wait called 0.0 unann 2.1  cost 2939±8

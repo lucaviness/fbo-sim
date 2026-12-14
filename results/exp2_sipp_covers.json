@@ -1,7 +1,7 @@
 {
-  "mean_service_min": 11.285944008265862,
+  "mean_service_min": 12.438702725527564,
   "sipp_cover": {
-    "5": 1,
+    "4": 1,
     "6": 1,
     "7": 1,
     "12": 1,
@@ -10,14 +10,14 @@
     "22": 1
   },
   "lagged_cover": {
-    "5": 1,
+    "4": 1,
     "6": 1,
-    "7": 1,
+    "9": 1,
     "12": 1,
     "14": 1,
     "15": 1,
     "22": 1
   },
-  "sipp_tech_hours": 51,
-  "lagged_tech_hours": 51
+  "sipp_tech_hours": 53,
+  "lagged_tech_hours": 53
 }

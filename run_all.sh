@@ -12,6 +12,8 @@ $PY -m scripts.exp6_service_price > results/exp6_log.txt
 $PY -m scripts.exp7_robust        > results/exp7_log.txt   # needs exp3 and exp6
 $PY -m scripts.exp4_sensitivity   > results/exp4_log.txt   # needs exp3
 $PY -m scripts.fig_schedules
+$PY -m scripts.fig_service_price
 $PY -m scripts.fig_diagrams
 $PY -m scripts.make_report_tables
-echo "done: results/ regenerated"
+sh report/build.sh                     # report/Staffing_the_Ramp_final.pdf
+echo "done: results/ and the report PDF regenerated"

@@ -14,7 +14,38 @@ date: "INDENG 174, Simulation for Enterprise-Scale Systems · December 2026"
 
 ## Executive summary {.unnumbered}
 
-[RESULT PENDING: drafted from the final experiments; Luca and Patrick to edit.]
+An FBO's line technicians park arriving aircraft and fuel and tow departing ones. We built a
+discrete-event simulation of one FBO at Oakland North Field, driven by six months of OpenSky flight
+data, and used it to choose technician shift start times and the number of fuel trucks. Every
+schedule must get 95% of departures out on time and meet 90% of arriving aircraft within 5 minutes
+if they called ahead (jets) or within 10 minutes if they did not (mostly pistons).
+
+**Recommendation.** Six technicians starting at 06:00, 07:00, 10:00, 13:00, 14:00 and 22:00, one
+Jet-A truck and one 100LL truck, and earliest-deadline-first dispatch that holds a technician free
+for any jet that has called ahead. No more than four people are ever on duty at once. On 200 fresh
+simulated weekdays it gets 98.9% of departures out on time, meets jets at the spot, and keeps the
+90th-percentile piston wait at 7 minutes, for $2,483 a day. That is about $60 a day more than a
+plausible current schedule of five technicians and two Jet-A trucks, which gets 96.6% out on time but
+leaves one piston in ten waiting more than 23 minutes.
+
+**What drives the answer.**
+
+- *When shifts start matters more than how many technicians there are.* Four technicians reach
+  anywhere from 51% to 92% on-time depending only on their start times.
+- *The dispatch rule is free.* Letting departure work go ahead of a newly landed piston for up to an
+  hour saves $39 a day at the optimum and still meets the piston standard.
+- *The piston standard sets the headcount.* Five well-timed technicians would save about $260 a day
+  if pistons could wait 15 to 20 minutes; meeting pistons within 5 minutes needs a seventh technician
+  at $330 more. How much quick piston service is worth is the FBO's call, not the model's.
+- *The cost assumption we were least sure of does not matter.* The same schedule is optimal for any
+  late-departure penalty from $100 to $2,000.
+- *Standard staffing formulas overstaff.* SIPP, the usual hour-by-hour queueing approach, meets the
+  standards but costs $350 to $480 a day more.
+
+**Robustness.** The recommended schedule holds the departure target under 20% more or less traffic,
+more variable days, weekends, and extra jet traffic. It does not hold if jet fueling takes longer or on
+a large event day. For a schedule that survives every scenario except the event day, the FBO would
+need seven technicians and two Jet-A trucks, about $460 a day more.
 
 ## 1. Problem and motivation
 
@@ -26,13 +57,14 @@ fueling job needs a technician and a fuel truck of the right type at the same mo
 
 The decision is how many technicians to put on each 8-hour shift, and how many Jet-A and 100LL trucks
 (the two fuel types) to run, so as to minimise labor and truck cost plus the cost of service
-failures. Our headline service measure is the share of departures whose jobs are finished by the
-scheduled departure time. The secondary measure is how long an arriving aircraft waits to be parked.
+failures. We hold every schedule to two service standards. At least 95% of departures must have all
+their jobs finished by the scheduled departure time, and arriving aircraft must be met quickly: 90%
+within 5 minutes if the crew called ahead, and within 10 minutes if they did not.
 
 Queueing formulas handle some of these features, but not all of them together: a time-varying arrival
 rate, jobs with deadlines, two resources held at once, and staffing that can only change in 8-hour
 blocks. That combination is why we simulate. Section 6.3 shows what is at stake: with the same four
-technicians, on-time performance ranges from 65% to 97% depending only on when their shifts start.
+technicians, on-time performance ranges from 51% to 92% depending only on when their shifts start.
 
 We chose this problem because Luca flies. Over the past five years he has kept building his skills
 as a pilot, and he recently earned his instrument rating. He usually flies small four-seat planes out
@@ -45,8 +77,8 @@ as here, delivered by an FBO's fuel truck.
 When fuel comes by truck, waiting time matters. KOAK has no self-serve fuel, and some clubs park
 their planes far from the FBOs, so a truck has to cross a runway to reach them. Just last week Luca
 waited 30 minutes for a truck to drive over, at around 18:00, when the FBO had fewer technicians on
-duty. (Our model studies the staffing side of that wait. It does not yet include the time a truck
-spends driving across the field; we list that as further work in Section 8.) That is the kind of
+duty. (Our model covers both sides of that wait: how many technicians are free, and the extra
+driving for aircraft parked at the far end of the field.) That is the kind of
 problem simulation and optimization can help with. The people who would use our answer are FBO line
 managers, who decide when technicians work and how many fuel trucks to run. Pilots like Luca would feel the result as less time waiting on the ramp.
 
@@ -105,14 +137,30 @@ assumptions (Section 3).
 00:00 to 24:00, preceded by a 4-hour warm-up that is simulated and then discarded so the day does not
 start empty.
 
-**Two work streams.** Arrivals follow a non-homogeneous Poisson process with the hourly rate from
-Section 2. Scaled by the 50% share, that gives our FBO about 29 arrivals per weekday. Each one needs
+**Arrivals.** Arrivals follow a non-homogeneous Poisson process with the hourly rate from Section 2.
+Scaled by a 50% market share, that gives our FBO about 29 arrivals per weekday. Each arrival needs
 parking, which occupies one technician for Uniform(10, 15) minutes, and then requests fuel with a
-probability that depends on its class. Scheduled departures form a second, independent
-non-homogeneous Poisson process built from the departure volume and hourly rate in Section 2, again
-scaled by 50%. A departure needs fuel only (70%), a tow only (20%) or both (10%). Its jobs become
-available one lead time before departure (30 minutes plus a truncated exponential with mean
-90 minutes) and are due at the departure time.
+probability that depends on its class.
+
+**Call-ahead.** Jet crews call the FBO about 30 minutes before landing, and so do half of turboprop
+crews; pistons arrive unannounced. For an announced aircraft a technician walks out 5 minutes before
+touchdown and waits at the spot, so the aircraft is met the moment it lands. The FBO uses the notice
+in two ways: announced parking jobs go before any other work, and a technician will not start a job
+that would still be running when an announced aircraft needs someone, if that would leave nobody
+free for it. These numbers come from Luca's experience on the North Field ramp. We found no published
+figure for turboprops, so half is our estimate.
+
+**Quick turn or not.** A piston pilot who wants fuel either asks for a quick turn, and the truck is
+sent right away, or does not, and the FBO fits the fueling in within about two hours. We assume half
+of piston requests are quick turns; turbine aircraft are always treated as quick turns.
+
+**The old T-hangars.** About 30% of piston flights use aircraft based at the old T-hangars at the far
+end of the field. A fuel job there takes an extra 10 minutes of driving each way.
+
+**Scheduled departures.** Departures form a second, independent non-homogeneous Poisson process built
+from the departure volume and hourly pattern in Section 2, again scaled by 50%. A departure needs fuel
+only (70%), a tow only (20%) or both (10%). Its jobs become available one lead time before departure
+(30 minutes plus a truncated exponential with mean 90 minutes) and are due at the departure time.
 
 **Aircraft classes.** Light piston aircraft burn 100LL; turboprops, light/mid jets and large-cabin
 jets burn Jet-A. Class proportions come from the data. Gallons requested follow a truncated gamma
@@ -123,298 +171,292 @@ start on the hour between 04:00 and 16:00, or at 22:00, with at least one techni
 times. A technician whose shift ends finishes the job in hand. Trucks are counted per fuel type and
 held for the whole fueling job.
 
-**Dispatch rule.** The baseline uses earliest deadline first (EDF). To let arrivals and departure
-jobs sort in a single list, an arrival gets an effective deadline of its arrival time plus 15 minutes.
-We also test pure first-come-first-served (FCFS) and an arrivals-always-first rule. Jobs are never
-interrupted.
+**Dispatch rule.** After announced parking, work is done in earliest-deadline-first (EDF) order. A
+departure job's deadline is its departure time, a deferred fuel request's is touchdown plus two hours,
+and an unannounced arrival is treated as due 60 minutes after it lands. Section 6.2 shows why 60
+minutes: it was the best of the rules we compared. Jobs are never interrupted.
 
 **Costs per day.** Labor costs $45 per technician-hour. A Jet-A truck costs $150 and a 100LL truck
-$100. Each late departure costs $200, and each minute an arrival waits to be parked costs $1. The
-target is at least 95% of departures on time.
+$100. Each late departure costs $200. Each minute an arriving aircraft waits costs an amount
+proportional to the fuel profit at stake: expected gallons times the margin per gallon (Jet-A $1.45,
+100LL $1.00; ACUKWIK, 2011; City of Arlington), scaled so the average over all arrivals is $1 per
+minute. That puts a minute of waiting at $0.05 for a piston, $0.47 for a turboprop, $1.17 for a
+light or mid-size jet and $3.21 for a large jet.
+
+**Service standards.** A schedule is acceptable if at least 95% of departures are on time, 90% of
+called-ahead arrivals are met within 5 minutes, and 90% of unannounced arrivals within 10 minutes
+(each 90th percentile is computed per day and averaged over days).
 
 **Simplifications.** Departures are independent of arrivals (no based aircraft, no stay duration).
-Arrivals do not leave if they wait, trucks never need refilling, every job takes one technician, and
-there is no travel time across the ramp.
+Arrivals do not leave if they wait, trucks never need refilling, and every job takes one technician.
+Apart from the old T-hangars, there is no travel time on the ramp.
 
-The full parameter table is `config.yaml`, which lists units and a source tag (DATA or ASSUMPTION)
-for every value; the command at the end of `README.md` prints it. Modeling decisions and the
-alternatives we considered are logged in `DECISIONS.md`.
+Appendix A lists every parameter with its source tag (DATA, PUBLISHED or ASSUMPTION). Modeling
+decisions and the alternatives we considered are logged in `DECISIONS.md`.
 
 ## 4. Methods
 
 Everything below is written by hand in Python. No simulation or distribution-sampling library is
 used, and NumPy supplies only Uniform(0,1) numbers.
 
-**Thinning for arrivals (**`src/arrivals.py`**).** To generate a non-homogeneous Poisson process with
+**Thinning for arrivals** (`src/arrivals.py`). To generate a non-homogeneous Poisson process with
 rate λ(t) ≤ λ_max, we draw candidate events from a homogeneous process of rate λ_max (exponential
 gaps) and keep a candidate at time t with probability λ(t)/λ_max (Lewis and Shedler, 1979).
 
-**Inversion (**`src/variates.py`**).** We use inversion wherever the inverse CDF has a closed form: the
+**Inversion** (`src/variates.py`). We use inversion wherever the inverse CDF has a closed form: the
 exponential (−mean · ln U), the uniform, the truncated exponential lead time
-(−mean · ln(1 − U(1 − e^(−L/mean)))), and the discrete class and job-set choices.
+(−mean · ln(1 − U(1 − e^(−L/mean)))), and the discrete choices (class, job set, call-ahead, quick
+turn, old T-hangars).
 
-**Acceptance–rejection (**`src/variates.py`**).** Gallons requested follow a gamma density truncated to a
+**Acceptance–rejection** (`src/variates.py`). Gallons requested follow a gamma density truncated to a
 class-specific range, which has no closed-form inverse. We propose X from Uniform(lo, hi) and accept
 it with probability f(X)/M, where M is the density at its mode. The same generator draws the daily
 rate multiplier.
 
-**Discrete-event logic (**`src/simulator.py`**).** A heap ordered by time serves as the event list and
-holds three event types: a job becomes available, a job finishes, and an hourly tick at which
-staffing may change. Once every event at an instant has been processed, the dispatcher starts waiting
-jobs for as long as a technician is free, each time choosing the eligible job with the smallest
-priority key. A fuel job counts as eligible only if a truck of its fuel type is free. If none is, the
-dispatcher skips it and may start a tow or parking job instead.
+**Discrete-event logic** (`src/simulator.py`). A heap ordered by time serves as the event list and
+holds four event types: a job is announced (call-ahead), a job becomes available, a job finishes, and
+an hourly tick at which staffing may change. Once every event at an instant has been processed, the
+dispatcher starts waiting jobs for as long as a technician is free: first any released call-ahead
+parking, then the eligible job with the earliest deadline. A fuel job is eligible only if a truck of
+its fuel type is free, and any job is held back if starting it would leave no technician for an
+announced aircraft.
 
-**Output analysis (**`src/analysis.py`**).** Replications are independent days. For each metric we report
-the mean across replications with a 95% confidence interval, mean ± t · s/√n. The number of
-replications needed for a target half-width h is the smallest n with t · s/√n ≤ h, using the
-standard deviation from a pilot run.
+**Output analysis** (`src/analysis.py`). Replications are independent days. For each metric we report
+the mean across replications with a 95% confidence interval, mean ± t · s/√n. Comparisons between
+schedules use the paired difference per day.
 
-**Common random numbers.** All randomness for a day (arrival times, classes, gallons, service times,
-lead times) is generated before the staffing is known, from separate random streams seeded by the
-master seed and replication number. Every schedule is therefore tested on exactly the same days, and
-we compare schedules by the paired difference per day.
+**Common random numbers.** All randomness for a day is generated before the staffing is known, from
+separate random streams seeded by the master seed and the replication number. Every schedule is
+therefore tested on exactly the same days.
+
+**Schedule search** (`src/search.py`). We enumerate every feasible shift pattern by total number of
+technicians, for each truck fleet, on the same 200 search days. A schedule with n technicians costs
+at least n × $360 plus the cheapest fleet, so once that bound exceeds the best feasible cost found,
+no larger n can win and the search stops. The result is the exact optimum for those days. Because
+the winner of any search looks better on the days it was picked on, every chosen schedule is re-run
+on 200 fresh hold-out days, and those are the numbers we report.
+
+**Price of service and robust schedule.** The late penalty and the service standards change only how
+a day is scored, not what happens in it. Experiment 6 therefore simulates every schedule with up to
+seven technicians once and re-scores the stored results under different standards and penalties.
+Experiment 7 takes candidate schedules in order of cost and keeps the first one that meets all three
+standards in every scenario of Section 6.6 except the event day.
 
 ## 5. Validation
 
-Running `python -m pytest -q` executes 22 tests, all of which pass.
+Running `python -m pytest -q` executes 31 tests, all of which pass.
 
-| Check              | Result                                                                                                                                                                                                                                                                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Thinning           | Over 2,000 simulated days, the mean count in each of the 24 hours matches the integral of λ(t) within its confidence interval (Bonferroni-adjusted for 24 intervals); variance/mean ≈ 1 in every hour.                                                                                                   |
-| Variate generators | Kolmogorov–Smirnov tests pass for the uniform, exponential, truncated exponential, and the truncated gamma in all four classes (20,000 draws each); chi-square passes for the class choice; the acceptance–rejection generator's average number of trials matches M(hi − lo)/∫f.                         |
-| M/M/k              | With one job type, constant λ, exponential service and technicians only, the probability of waiting and the mean wait match the Erlang C formulas within confidence intervals for (λ, μ, k) = (0.8, 1, 1), (1.5, 1, 2), (4, 1, 5), (8, 1, 10); 30 replications of 20,000 jobs each, first 2,000 deleted. |
-| Little's law       | The time-average number in system, integrated by the event loop, equals arrival rate × mean time in system and matches the M/M/5 value.                                                                                                                                                                  |
-| Edge cases         | Zero arrivals; one technician serving in sequence; with one truck and four technicians, three fuel jobs run one after another while a tow starts immediately; a technician finishes the current job after the shift ends; EDF and FCFS order jobs differently; two schedules see identical demand.       |
-| Data pipeline      | On synthetic input, airline traffic is dropped, UTC converts to Pacific time, and the overdispersion test recovers a planted day-to-day variation.                                                                                                                                                       |
+| Check | Result |
+|:--|:--|
+| Thinning | Over 2,000 simulated days, the mean count in each of the 24 hours matches the integral of λ(t) within its confidence interval (Bonferroni-adjusted for 24 intervals); variance/mean ≈ 1 in every hour. |
+| Variate generators | Kolmogorov–Smirnov tests pass for the uniform, exponential, truncated exponential, and the truncated gamma in all four classes (20,000 draws each); chi-square passes for the class choice; the acceptance–rejection generator's average number of trials matches M(hi − lo)/∫f. |
+| M/M/k | With one job type, constant λ, exponential service and technicians only, the probability of waiting and the mean wait match the Erlang C formulas within confidence intervals for (λ, μ, k) = (0.8, 1, 1), (1.5, 1, 2), (4, 1, 5), (8, 1, 10); 30 replications of 20,000 jobs each, first 2,000 deleted. |
+| Little's law | The time-average number in system, integrated by the event loop, equals arrival rate × mean time in system and matches the M/M/5 value. |
+| Call-ahead | A technician who walks out before touchdown waits at the spot and the aircraft waits 0; with one technician, a 40-minute job is held back for an announced jet, while a job that ends in time is not; the generated share of quick turns matches its probability. |
+| Edge cases | Zero arrivals; one technician serving in sequence; with one truck and four technicians, three fuel jobs run one after another while a tow starts immediately; a technician finishes the current job after the shift ends; deferred fuel yields to urgent work; the old T-hangar drive is added to fuel jobs only. |
+| Common random numbers | Two schedules see identical demand; adding the new random streams left the earlier streams unchanged. |
+| Data pipeline | On synthetic input, airline traffic is dropped, UTC converts to Pacific time, and the overdispersion test recovers a planted day-to-day variation. |
 
-A note on the M/M/k check: since eight confidence intervals are tested at once, each is set at level
-1 − 0.05/8. With plain 95% intervals, one of the eight missed on the first run. Another 300
+Table: Validation tests (`tests/`).
+
+Since eight confidence intervals are tested at once in the M/M/k check, each is set at level
+1 − 0.05/8. With plain 95% intervals, one of the eight missed on the first run; another 300
 replications showed no bias (0.645, 0.642 and 0.641 against the exact 0.643).
 
 ## 6. Results
 
-### 6.1 Baseline
+### 6.1 Today's schedule meets the departure target but leaves pistons waiting
 
-The baseline schedule is assumed rather than observed: two technicians at 06:00, two at 14:00 and one
-at 22:00, with two Jet-A trucks and one 100LL truck. Results are from 200 replications, shown as
-mean ± 95% half-width.
+We do not know the FBO's real schedule, so the baseline is a plausible one: two technicians at 06:00,
+two at 14:00 and one at 22:00, with two Jet-A trucks and one 100LL truck. On 200 simulated weekdays
+it gets 96.1 ± 1.1% of departures out on time, about 1.3 late departures a day, and meets called-ahead
+aircraft at the spot (90th-percentile wait 0.3 minutes). Unannounced aircraft fare worse: one in ten
+waits more than 24.6 ± 3.1 minutes to be parked. Technicians are busy 41% of the time, the Jet-A
+trucks 9.5% and the 100LL truck 11.7%. Daily cost is $2,471 ± 77: $1,800 of labor, $400 of trucks,
+$251 of late-departure penalties and $20 of waiting.
 
-| Case                    | On time %  | Late departures/day | Arrival wait, mean (min) | Arrival wait, P90 (min) | Tech utilisation % | Total cost $/day |
-| :---------------------- | :--------- | :------------------ | :----------------------- | :---------------------- | :----------------- | :--------------- |
-| Weekday, EDF (baseline) | 98.8 ± 0.5 | 0.39 ± 0.15         | 2.04 ± 0.23              | 7.0 ± 0.8               | 34.6 ± 0.9         | 2346 ± 37        |
-| Weekday, FCFS           | 99.7 ± 0.2 | 0.10 ± 0.06         | 2.28 ± 0.29              | 7.7 ± 0.9               | 34.6 ± 0.9         | 2298 ± 21        |
-| Weekday, arrivals first | 98.8 ± 0.5 | 0.40 ± 0.16         | 2.00 ± 0.21              | 6.9 ± 0.8               | 34.6 ± 0.9         | 2346 ± 38        |
-| Weekend, EDF            | 99.3 ± 0.3 | 0.21 ± 0.10         | 1.89 ± 0.21              | 6.6 ± 0.8               | 32.4 ± 0.9         | 2301 ± 25        |
+The problems are concentrated in the afternoon (Figure 3). Offered work peaks between 11:00 and
+18:00, but the baseline has the same two technicians on duty from 06:00 to 22:00, so departures run
+late and arrivals wait mostly in those hours.
 
-Weekday cost breaks down into $1,800 of labor, $400 of trucks, $78 ± 30 of late-departure penalties
-and $68 ± 10 of arrival waiting. The baseline is comfortably staffed. Technicians are busy 35% of the
-time, and the trucks far less (Jet-A 9.6 ± 0.3%, 100LL 5.6 ± 0.2%). Every late departure falls
-between 10:00 and 19:00, peaking at about 4% of departures in the 14:00 and 16:00 hours
-(`results/exp1_hourly_service.png`), which is when offered work is highest
-(`results/exp1_staffing_vs_load.png`).
+![Baseline by hour of day: late departures by scheduled departure hour (top) and mean wait to be parked by arrival hour (bottom), weekday, 200 days.](../results/exp1_hourly_service.pdf)
 
-**Dispatch rule.** On the same 200 days, EDF with a 15-minute arrival slack gives 0.87 ± 0.38
-percentage points _fewer_ on-time departures than FCFS and costs $48 ± 22 more per day, while parking
-arrivals only 0.23 ± 0.15 minutes sooner. The cause lies in how arrivals get interleaved. An arriving
-aircraft, with its effective deadline 15 minutes away, always outranks a departure job due in
-40 minutes, so during the afternoon peak departure jobs are bumped again and again. The 86 late jobs
-in these 200 days had a median lead time of 45 minutes and waited a median of 44 minutes before
-starting. Every one of them could have finished on time had it started when requested
-(`results/exp1_late_jobs.csv`). FCFS, by contrast, starts departure jobs as soon as they are
-requested. Loosening the arrival slack makes the effect disappear:
+Two further checks set up the rest of the study. With 200 replications the on-time share has a
+half-width of about one point, enough to separate the schedules we compare once common random
+numbers remove the shared day-to-day noise: for one baseline comparison, common random numbers cut
+the variance of the cost difference by a factor of 1.4 and of the on-time difference by 1.5 compared
+with independent days. And the weekend looks like a lighter weekday (96.9% on time, $2,394).
 
-| Rule                                 | On time %   | Arrival wait, mean (min) | Total cost $/day |
-| :----------------------------------- | :---------- | :----------------------- | :--------------- |
-| EDF, arrival slack 5 min             | 98.8 ± 0.5  | 2.03 ± 0.22              | 2345 ± 37        |
-| EDF, arrival slack 15 min (baseline) | 98.8 ± 0.5  | 2.04 ± 0.23              | 2346 ± 37        |
-| EDF, arrival slack 30 min            | 99.2 ± 0.4  | 2.12 ± 0.24              | 2323 ± 32        |
-| EDF, arrival slack 60 min            | 99.9 ± 0.1  | 2.42 ± 0.29              | 2288 ± 16        |
-| EDF, arrival slack 90 min            | 100.0 ± 0.0 | 2.65 ± 0.34              | 2291 ± 15        |
-| FCFS                                 | 99.7 ± 0.2  | 2.28 ± 0.29              | 2298 ± 21        |
+### 6.2 The dispatch rule is a free lever
 
-Given the baseline's spare capacity the differences are small, and at a slack of 60 minutes or more
-EDF and FCFS cost the same within their confidence intervals. The rule matters more once staffing
-gets tight (Section 6.3).
+The order in which waiting jobs are served costs nothing to change. Table 2 runs the exact shift
+search of Section 6.3 once for each rule and reports each rule's best schedule on the hold-out days.
 
-**Sample size.** Based on the 200-replication pilot, a half-width of ±0.5 points on on-time share
-needs 173 replications, ±0.25 minutes on mean arrival wait needs 163, and ±$25 on total cost needs 443. Daily cost is the noisiest metric because each late departure adds $200.
+| Rule | Best schedule | On time % | Pistons, 90th pct wait (min) | Total cost $/day | vs. EDF 15 min |
+|:--|:--|:--|:--|:--|:--|
+| EDF, arrivals due 15 min after landing | 06, 07, 10, 13, 14, 22 | 98.2 ± 0.4 | 6.4 | 2,522 ± 28 | |
+| EDF, 30 min | same | 98.3 ± 0.4 | 6.5 | 2,518 ± 27 | −4 ± 5 |
+| **EDF, 60 min** | **same** | **98.9 ± 0.3** | **7.3** | **2,483 ± 21** | **−39 ± 15** |
+| First come, first served | 06 ×2, 09, 13, 14, 22 | 98.4 ± 0.4 | 9.0 | 2,517 ± 26 | −5 ± 17 |
 
-**Common random numbers.** We compared the baseline with the baseline plus one technician at 10:00.
-The half-width of the cost difference is $34 with common random numbers and $38 with independent
-days, a variance ratio of 1.21 (1.09 for on-time share). So the gain is real, if small here.
+Table: Each dispatch rule with its own optimal schedule (one Jet-A and one 100LL truck in every case), 200 hold-out days (`results/exp5_dispatch.csv`).
 
-### 6.2 SIPP versus simulation
+Every EDF variant picks the same six-technician schedule; what changes is how well it performs.
+Treating an unannounced arrival as due 60 minutes after landing gets the most departures out on time
+and costs $39 ± 15 a day less than a 15-minute allowance, while unannounced aircraft still meet the
+10-minute standard. The reason is that a short allowance makes every arriving piston outrank a
+departure job due in 40 minutes, so in the afternoon peak departure jobs are pushed back repeatedly.
+On the baseline schedule the same effect is larger: going from 15 to 60 minutes raises on-time share
+from 93.6% to 96.1% and cuts cost by $152 a day (Appendix B). We use EDF with 60 minutes from here
+on. Called-ahead aircraft are not affected by this choice, since their parking is assigned in advance.
+
+### 6.3 Shift timing matters more than headcount
+
+We enumerated every feasible shift pattern with up to six technicians for one to three Jet-A trucks
+and one 100LL truck: 10,875 combinations, each simulated on the same 200 days, in 134 seconds. The
+bound for seven technicians ($2,770) exceeds the best cost found ($2,474), so the result is the
+exact optimum for those days.
+
+Headcount alone decides little. With four technicians, on-time share ranges from 51% to 92%
+depending only on when the shifts start, and no four-technician schedule meets any of the
+standards. With five, the best schedules get 98% of departures out on time, but even the best
+still leaves one in ten unannounced aircraft waiting 16.6 minutes. Six technicians are the fewest
+that meet all three standards, and 453 six-technician schedules do (Figure 4).
+
+![Every evaluated schedule: mean daily cost against the share of departures on time, by number of technicians (search days). The circled point is the minimum-cost schedule that meets all three standards.](../results/exp3_cost_vs_ontime.pdf)
+
+The cheapest is **06:00, 07:00, 10:00, 13:00, 14:00 and 22:00, with one truck of each type**. On
+the hold-out days:
+
+| Schedule | Techs | Jet-A trucks | On time % | Jets, 90th pct wait (min) | Pistons, 90th pct wait (min) | Total cost $/day |
+|:--|:--|:--|:--|:--|:--|:--|
+| **06, 07, 10, 13, 14, 22** | **6** | **1** | **98.9 ± 0.3** | **0.1** | **7.3** | **2,483 ± 21** |
+| 06, 07, 10, 14 ×2, 22 | 6 | 1 | 98.9 ± 0.3 | 0.0 | 6.6 | 2,484 ± 21 |
+| 06, 07, 09, 13, 14, 22 | 6 | 1 | 98.9 ± 0.3 | 0.0 | 8.3 | 2,484 ± 20 |
+| Baseline: 06 ×2, 14 ×2, 22 | 5 | 2 | 96.6 ± 0.8 | 0.3 | 22.9 | 2,422 ± 50 |
+
+Table: The three cheapest schedules that meet all standards, and the baseline, on 200 hold-out days; all ten are in `results/exp3_top10_holdout.csv`.
+
+Against the baseline, the recommended schedule adds one technician and drops one Jet-A truck. It
+costs $61 ± 41 a day more, and for that it gets 2.3 more points of on-time departures and cuts the
+90th-percentile piston wait from 22.9 to 7.3 minutes. Three things make it work (Figure 5). The day
+shift is split between 06:00 and 07:00, a 10:00 start covers the late morning, and the 13:00 and
+14:00 starts overlap so that four technicians are on duty through the 13:00–15:00 peak. At no time
+are more than four on duty. The ten cheapest schedules all have six technicians and cost within $10
+of each other, so the exact start hours matter less than the overall shape. The second Jet-A truck
+does not earn its keep on a normal day: it runs under 10% of the time and costs $150.
+
+![The baseline, the minimum-cost schedule and the robust schedule of Section 6.6. Each bar is one technician's 8-hour shift; the grey area is the workload in technician-hours per hour.](../results/fig_schedules.pdf)
+
+### 6.4 The piston standard decides the headcount
+
+The late-departure penalty and the service standards are our least certain inputs, so Experiment 6
+re-scores every schedule with up to seven technicians under other choices (Figure 6).
+
+![Minimum daily cost for each arrival standard, with departures held to 95% on time (hold-out days). Labels give the number of technicians. The dashed line is the baseline.](../results/fig_service_price.pdf)
+
+Three results stand out. First, **the departure target hardly matters**: every schedule that meets
+an arrival standard is already above 97% on time, so moving the departure target anywhere from 90% to
+99% changes nothing. Second, **the late penalty does not change the answer**: with only the base-case
+arrival standard and no departure target at all, the same six-technician schedule is cheapest for any
+penalty from $100 to $2,000 per late departure. Third, **the standard for unannounced aircraft sets
+the headcount**:
+
+- with no arrival standard, or with pistons allowed 20 minutes, the cheapest schedule has five
+  technicians (06, 09, 13, 14, 22, one Jet-A truck): $2,225 ± 45 a day, 97.4% on time, one in ten
+  pistons waiting more than 15.5 minutes. That is about $200 a day cheaper than the baseline with the
+  same headcount and better service;
+- a 10- or 15-minute standard for pistons needs a sixth technician: $2,483, about $260 a day more;
+- holding pistons to the same 5 minutes as jets needs a seventh: $2,811, a further $330.
+
+Whether the sixth technician is worth it is therefore a business question rather than a modeling
+one. In our cost model a piston's waiting minute is worth only $0.05 of fuel margin, so the sixth
+technician is justified by the service standard, not by the fuel margin it protects. An FBO that
+sees good piston service as worth protecting (KOAK has no self-serve fuel, and flight schools are
+repeat customers) would pay the $260; one that sees pistons as low-margin would not.
+
+### 6.5 SIPP overstaffs
 
 SIPP treats each hour as a separate steady-state M/M/k queue at that hour's average job rate and
-picks the fewest technicians with P(wait > 15 min) ≤ 5%. Lagged SIPP does the same after shifting the
-rate later by one mean service time (Green, Kolesar and Whitt, 2007). In our model the mean job takes
-11.3 minutes.
+picks the fewest technicians with P(wait > 15 min) ≤ 5%. Lagged SIPP does the same after shifting
+the rate later by one mean service time (Green, Kolesar and Whitt, 2007). Here the mean job takes
+12.4 minutes, and the two methods give the same total requirement of 53 technician-hours: 1 overnight,
+2 in the shoulders and 3 from 08:00 to 18:00.
 
-_Here the two methods give identical answers._ Shifting the hourly rate by 11.3 minutes moves each
-hour's average too little to change any integer requirement. Both call for 1 technician from 23:00 to
-05:00, 2 in the shoulder hours and 3 from 09:00 to 18:00, for a total of 51 technician-hours.
-Covering that requirement with 8-hour shifts takes 7 shifts, or 56 technician-hours.
+| Schedule | Tech-hours/day | On time % | Pistons, 90th pct wait (min) | Total cost $/day |
+|:--|:--|:--|:--|:--|
+| SIPP, hourly headcount | 53 | 99.3 ± 0.2 | 7.3 | 2,831 ± 15 |
+| SIPP, covered by 8-hour shifts | 56 | 99.4 ± 0.2 | 5.8 | 2,961 ± 14 |
+| Our optimum (Section 6.3) | 48 | 98.9 ± 0.3 | 7.3 | 2,483 ± 21 |
 
-| Schedule                               | Tech-hours/day | On time %   | Arrival wait, mean (min) | Total cost $/day |
-| :------------------------------------- | :------------- | :---------- | :----------------------- | :--------------- |
-| SIPP = lagged SIPP, hourly headcount   | 51             | 99.9 ± 0.1  | 0.62 ± 0.10              | 2720 ± 7         |
-| SIPP = lagged SIPP, 8-hour shift cover | 56             | 100.0 ± 0.1 | 0.41 ± 0.07              | 2937 ± 4         |
-| Baseline                               | 40             | 98.8 ± 0.5  | 2.04 ± 0.23              | 2346 ± 37        |
+Table: SIPP staffing against the simulated optimum.
 
-Far from missing its target in the full model, SIPP overshoots it. It meets both service targets in
-every hour (`results/exp2a_sipp_vs_sim.png`) but costs roughly $375 to $590 more per day than the
-baseline, which is itself more than the optimum needs (Section 6.3). Three things drive this. With so
-few servers the integer step is coarse, so rounding up adds a large share of capacity. SIPP also
-treats every job as needing service the moment it is requested, whereas departure jobs come with a
-lead time and can wait. And covering an hourly requirement with 8-hour shifts adds hours nobody
-needs.
+SIPP meets every standard but costs $350 to $480 a day more than the optimum. With so few servers,
+rounding each hour up to a whole technician adds a large share of capacity; SIPP also treats departure
+jobs as needing service the moment they are requested, although they can wait for their deadline; and
+covering an hourly requirement with 8-hour shifts adds hours nobody needs. The lag correction matters
+only when jobs are long relative to the hour (ratio 12.4/60 ≈ 0.2 here). To illustrate, we made every
+job four times longer (mean 46 minutes) with ample trucks: standard SIPP then misses its 5% target in
+four hours, lagged SIPP in three, with smaller misses (`results/exp2b_long_service.png`).
 
-_When does the lag matter?_ Green, Kolesar and Whitt show that SIPP is reliable when service times
-are short relative to the staffing period. When they are not, it understaffs after the peak, because
-work started in a busy hour is still in progress in the next. Our service-to-period ratio is
-11.3/60 ≈ 0.19. To illustrate, we made every job four times longer (mean 45 minutes, ratio 0.75) and
-made trucks plentiful to isolate the technician queue. Standard SIPP then cuts staff as soon as the
-rate drops and breaches its 5% target in six evening and night hours (19:00 and 21:00 to 02:00), with
-up to 10.1% of arrivals waiting more than 15 minutes at 23:00. Lagged SIPP places the same
-123 technician-hours one step later and breaches the target in only three hours (21:00, 00:00 and
-01:00), at most 7.1% (`results/exp2b_long_service.png`, `results/exp2b_hourly.csv`).
+### 6.6 Sensitivity and a robust schedule
 
-### 6.3 Shift optimisation
+[SENSITIVITY PENDING: filled in when Experiment 4 finishes.]
 
-We enumerate every feasible shift pattern by total number of technicians, for six truck fleets
-(1 to 3 Jet-A, 1 to 2 100LL), on the same 200 days. A schedule with n technicians costs at least
-n × $360 plus the cheapest fleet ($250), so once that lower bound exceeds the best cost found, no
-larger n can win. The search stopped after n = 4, where the bound for n = 5 is $2,050 against a best
-cost of $2,039. For those 200 days the result is therefore the exact optimum (65 patterns × 6 fleets
-= 390 combinations, 7 seconds).
+Experiment 7 searched for the cheapest schedule that meets all three standards in every scenario
+except the event day. It is **seven technicians (06 ×2, 08, 11, 14 ×2, 22) with two Jet-A trucks**,
+at $2,942 ± 10 a day on a normal weekday, $459 more than the recommended schedule. The scenario that
+forces it is slower jet fueling, which needs the second Jet-A truck; higher demand forces the seventh
+technician. It also holds up best on the event day (95.2% on time).
 
-**Shift timing matters more than headcount.** The only 3-technician pattern reaches 65% on time.
-Among the 64 four-technician patterns with one truck of each type, on-time share ranges from 65% to
-97%, and just 5 reach the 95% target:
+| Scenario | Baseline: on time % | Pistons p90 | Recommended (6): on time % | Pistons p90 | Robust (7): on time % | Pistons p90 |
+|:--|:--|:--|:--|:--|:--|:--|
+| Base weekday | 96.6 | 22.9 | 98.9 | 7.3 | 99.7 | 3.6 |
+| Demand −20% | 98.4 | 14.3 | 99.6 | 4.5 | 99.8 | 1.9 |
+| Demand +20% | 90.6 | 41.5 | 98.3 | 12.1 | 99.3 | 6.9 |
+| More variable days | 92.8 | 36.6 | 98.4 | 8.3 | 99.5 | 4.6 |
+| JSX handled by our FBO | 84.0 | 64.1 | 96.2 | 17.2 | 98.9 | 9.4 |
+| Longer jet fueling | 82.2 | 50.8 | 88.0 | 14.7 | 97.2 | 7.0 |
+| Weekend | 97.2 | 20.1 | 99.1 | 5.1 | 99.7 | 2.1 |
+| Busy event day | 52.8 | 210 | 69.6 | 51.4 | 95.2 | 26.4 |
 
-| Four technicians starting at | On time % | Arrival wait, mean (min) | Total cost $/day |
-| :--------------------------- | :-------- | :----------------------- | :--------------- |
-| 06:00, 10:00, 14:00, 22:00   | 96.9      | 4.5                      | 2039             |
-| 06:00, 12:00, 14:00, 22:00   | 93.7      | 5.0                      | 2266             |
-| 06:00, 08:00, 14:00, 22:00   | 93.3      | 8.2                      | 2386             |
-| 06:00 ×2, 14:00, 22:00       | 85.6      | 15.1                     | 3104             |
-| 06:00, 14:00 ×2, 22:00       | 85.2      | 9.9                      | 2969             |
+Table: Three fixed schedules across scenarios, 200 hold-out days each (`results/exp7_robust.csv`). Pistons p90 is the 90th-percentile wait of unannounced arrivals in minutes; called-ahead aircraft are met within a minute in every case except the baseline on the event day.
 
-These figures are from the search replications (`results/exp3_all_evaluated.csv`). What makes the
-difference is a fourth technician who bridges the 11:00 to 18:00 peak across the day/swing handover.
-Doubling up either regular shift does not do that.
-
-The winner of any search is flattered by the days it was selected on, so we re-ran the ten cheapest
-feasible schedules on 200 fresh days:
-
-| Schedule                                     | Jet-A / 100LL trucks | On time %  | Arrival wait, mean (min) | Total cost $/day | Cost vs baseline $/day |
-| :------------------------------------------- | :------------------- | :--------- | :----------------------- | :--------------- | :--------------------- |
-| **06:00, 10:00, 14:00, 22:00 (4 techs)**     | 1 / 1                | 96.5 ± 0.7 | 4.30 ± 0.43              | 2045 ± 58        | −267 ± 45              |
-| 06:00, 11:00, 14:00, 22:00 (4 techs)         | 1 / 1                | 96.0 ± 0.9 | 4.35                     | 2091 ± 75        | −222 ± 65              |
-| 06:00, 10:00, 15:00, 22:00 (4 techs)         | 1 / 1                | 95.4 ± 0.8 | 5.31                     | 2142 ± 65        | −170 ± 50              |
-| 06:00, 10:00, 14:00, 22:00 (4 techs)         | 2 / 1                | 96.7 ± 0.7 | 4.42                     | 2184 ± 57        | −128 ± 44              |
-| Baseline 06:00 ×2, 14:00 ×2, 22:00 (5 techs) | 2 / 1                | 99.2 ± 0.3 | 1.91 ± 0.18              | 2312 ± 25        |                        |
-
-Four of the ten are shown; all ten are in `results/exp3_top10_holdout.csv`.
-
-The recommended schedule uses **four technicians instead of five, with the fourth starting at 10:00,
-and one Jet-A truck instead of two**. On the same fresh days it saves $267 ± 45 per day against the
-baseline. That saving comes out of service. On-time share falls from 99.2% to 96.5%, which means
-about one late departure a day rather than one every four days, and the mean arrival wait rises from
-1.9 to 4.3 minutes. The schedule still meets the 95% target, with its confidence interval entirely
-above 95%. Adding the second Jet-A truck back costs about $140 per day for 0.2 points of on-time
-share. The margin is thin, however. Starting the swing shift at 15:00 instead of 14:00 leaves the
-on-time estimate at 95.4 ± 0.8%, which no longer clearly meets the target.
-
-Under FCFS dispatch the same schedule is optimal and performs better, at 98.2 ± 0.4% on time and
-$1,962 ± 43 per day. With four technicians, then, the dispatch rule is worth 1.7 points of on-time
-share. Every evaluated schedule is plotted in `results/exp3_cost_vs_ontime.png`, and
-`results/exp3_staffing.png` compares optimised and baseline staffing.
-
-### 6.4 Sensitivity
-
-Each scenario is run on 200 hold-out days for three schedules: the baseline, the Section 6.3 optimum,
-and a schedule re-optimised for that scenario by exact enumeration on 100 search days. The scenario
-definitions are assumptions (see the `scenarios` section of `config.yaml`).
-
-| Scenario                                          | Baseline (5 techs, 2 Jet-A) on time % | 6.3 optimum (4 techs) on time % | Re-optimised schedule                     | Re-optimised on time % | Re-optimised cost $/day |
-| :------------------------------------------------ | :------------------------------------ | :------------------------------ | :---------------------------------------- | :--------------------- | :---------------------- |
-| Base weekday                                      | 99.2 ± 0.3                            | 96.5 ± 0.7                      | 06, 10, 14, 22 (4 techs), 1 Jet-A         | 96.5 ± 0.7             | 2045 ± 58               |
-| Demand −20%                                       | 99.8 ± 0.2                            | 98.6 ± 0.5                      | same                                      | 98.6 ± 0.5             | 1835 ± 29               |
-| Demand +20%                                       | 98.0 ± 0.6                            | 92.9 ± 1.2                      | 06, 09, 13, 14, 22 (5 techs), 1 Jet-A     | 97.8 ± 0.5             | 2291 ± 46               |
-| Busy event day (demand ×1.6, jet-heavy)           | 74.4 ± 2.9                            | 50.7 ± 3.5                      | 06, 07, 10, 13, 14, 22 (6 techs), 2 Jet-A | 97.8 ± 0.6             | 2922 ± 88               |
-| Longer jet fueling (half pump rate, double setup) | 92.7 ± 1.3                            | 80.1 ± 2.4                      | 06, 08, 12, 14, 22 (5 techs), 2 Jet-A     | 95.1 ± 0.9             | 2644 ± 72               |
-| JSX handled by our FBO (+7 large jets/day)        | 95.8 ± 1.0                            | 87.8 ± 1.7                      | 06, 09, 12, 14, 22 (5 techs), 1 Jet-A     | 96.2 ± 0.8             | 2465 ± 74               |
-| More variable days (daily cv 0.3)                 | 97.8 ± 0.9                            | 94.5 ± 1.6                      | 06, 08, 13, 14, 22 (5 techs), 1 Jet-A     | 98.1 ± 0.8             | 2281 ± 102              |
-| Weekend                                           | 99.3 ± 0.3                            | 97.1 ± 0.6                      | 06, 10, 14, 22 (4 techs), 1 Jet-A         | 97.1 ± 0.6             | 1957 ± 40               |
-
-Source: `results/exp4_sensitivity.csv`; plotted in `results/exp4_on_time.png` and
-`results/exp4_cost.png`.
-
-The four-technician optimum turns out to be fragile. It holds for the base weekday, for lower demand
-and for the weekend, but drops below 95% when demand rises 20% (92.9%), when we also handle JSX
-(87.8%) and when jet fueling slows (80.1%). With more variable days it sits right at the target
-(94.5 ± 1.6%).
-
-A busy event day needs its own plan. Neither regular schedule copes, at 74% and 51% on time, whereas
-six technicians with staggered starts and a second Jet-A truck bring it back to 98%. That second
-truck earns its place only when jet work grows, as on the event day and with longer fueling times.
-
-One staffing shape keeps reappearing. In four scenarios the re-optimised schedule has five
-technicians: 06:00, two staggered mid-day starts (08:00 or 09:00, then 12:00 or 13:00), 14:00 and
-22:00. This keeps three people on duty through the early afternoon, where the baseline has two.
-
-**One schedule for all scenarios.** Prompted by that pattern, we tested "staggered five" (06, 08, 12,
-14, 22, with one truck of each type) as a fixed schedule in every scenario
-(`results/exp4b_robust.csv`):
-
-| Scenario               | Staggered five: on time % | Cost $/day | Baseline: on time % | Cost $/day |
-| :--------------------- | :------------------------ | :--------- | :------------------ | :--------- |
-| Base weekday           | 99.3 ± 0.3                | 2146 ± 21  | 99.2 ± 0.3          | 2312 ± 25  |
-| Demand −20%            | 99.7 ± 0.2                | 2091 ± 10  | 99.8 ± 0.2          | 2245 ± 12  |
-| Demand +20%            | 98.1 ± 0.5                | 2274 ± 46  | 98.0 ± 0.6          | 2470 ± 55  |
-| JSX handled by our FBO | 96.2 ± 0.8                | 2464 ± 78  | 95.8 ± 1.0          | 2714 ± 107 |
-| More variable days     | 98.3 ± 0.7                | 2261 ± 88  | 97.8 ± 0.9          | 2506 ± 132 |
-| Weekend                | 99.1 ± 0.3                | 2137 ± 19  | 99.3 ± 0.3          | 2288 ± 18  |
-| Longer jet fueling     | 89.1 ± 1.5                | 2859 ± 120 | 92.7 ± 1.3          | 2839 ± 107 |
-| Busy event day         | 73.8 ± 2.7                | 5233 ± 400 | 74.4 ± 2.9          | 5818 ± 512 |
-
-The staggered schedule uses the same five technicians as the baseline and one truck fewer. In the
-first six scenarios its on-time share matches the baseline within the confidence intervals, and it
-costs about $150 to $250 less per day. Compared with the four-technician optimum on a base weekday it
-costs about $100 more per day, and in return it stays above 95% when demand, variability or the
-customer mix shifts. It does not fix the two scenarios driven by jet fueling load. With longer
-fueling the single Jet-A truck becomes the bottleneck, and the event day simply needs more people.
+The recommended schedule keeps departures above 95% in every scenario except slower jet fueling and
+the event day, and keeps jets met at the spot throughout. Its piston standard slips first: one in ten
+pistons waits 12 to 17 minutes when demand rises 20% or the FBO takes on JSX.
 
 ## 7. Discussion
 
-These conclusions rest on measured arrivals but on assumed market share, service times and costs.
-With that caveat, four technicians can meet a 95% on-time target on a typical weekday, provided the
-fourth works a mid-day shift that spans the afternoon peak. Three technicians cannot. A fifth adds
-nearly three points of on-time share for $360 a day. Across all of these comparisons, when shifts
-start matters more than how many technicians there are.
+These conclusions rest on measured traffic but on assumed market share, service times and costs.
+With that caveat, the model points to a clear recommendation and two alternatives.
 
-The four-technician optimum has no slack, however, and a 20% rise in demand puts it below target.
-Five technicians with staggered starts (06, 08, 12, 14, 22) and one Jet-A truck cost about $100 a day
-more, are still cheaper than the baseline at the same on-time share, and hold up across most
-scenarios. If we had to recommend one schedule today, it would be that one. Event days call for a
-separate staffing plan, and a second Jet-A truck running at under 10% utilisation is hard to justify.
+**Recommendation.** Six technicians starting at 06:00, 07:00, 10:00, 13:00, 14:00 and 22:00, one
+Jet-A and one 100LL truck, earliest-deadline-first dispatch with arrivals treated as due an hour
+after landing, and a technician held free for any jet that has called ahead. Never more than four
+people are on duty at once. Compared with the baseline it costs about $60 a day more, gets 98.9% of
+departures out on time, meets jets at the spot, and cuts the long piston waits by two thirds.
 
-Two further results are worth noting. The dispatch rule is a free lever: at four technicians, serving
-departure requests in the order they come in beats the deadline rule with a short arrival slack by
-1.7 points. And for a system this small, SIPP is a safe but expensive rule of thumb, with the lag
-correction mattering only when jobs are long relative to the hour.
+**If piston waits of about 15 minutes are acceptable,** five technicians at 06, 09, 13, 14 and 22
+with one Jet-A truck do almost as well on departures for about $200 a day less than the baseline.
+That is the cheapest change available: the same five people, retimed, and one truck fewer.
 
-Several limits bear on all of this. Volume could be off in either direction, since the 50% market
+**If the FBO wants one schedule that holds in bad weeks too,** seven technicians with two Jet-A
+trucks meet every standard in every scenario except the event day, for about $460 a day more than
+the recommendation. Event days need their own staffing plan under any schedule.
+
+Across all of this, when shifts start matters more than how many technicians there are, the dispatch
+rule is a free improvement, and the late-departure penalty we were most unsure about turned out not
+to matter. What does matter is a judgment the model cannot make for the FBO: how quickly an
+unannounced piston should be met.
+
+Several limits bear on these results. Volume could be off in either direction, since the 50% market
 share is assumed and the data undercounts aircraft without ADS-B. Service times, fuel quantities,
-fuel-request probabilities and all costs are assumed as well, and the $200 late penalty together with
-the 95% target decides whether four or five technicians is "right". Technicians may also do work we
-left out (lavatory and ground-power service, catering, crew cars, repositioning aircraft), which
-would raise the load. Departure times follow the data, but departures are generated independently of
-arrivals, which of them need service is assumed, and trucks never refill. Finally, the optimum is
-exact only for the sampled days, and the best four-technician schedule clears the target by less than
-two points.
+fuel-request probabilities, call-ahead behavior and costs are assumed as well. Technicians also do
+work we left out (lavatory and ground-power service, catering, crew cars, repositioning aircraft),
+which would raise the load, so our headcounts are a floor. Departures are generated independently of
+arrivals, trucks never refill, and travel on the ramp is modeled only for the old T-hangars. Finally,
+each optimum is exact only for the sampled days, although the hold-out results agree closely.
 
 **[TEAM: Realism check. Do the baseline outputs (utilisation, waits, late departures) look like what we see on the ramp at North Field? Which assumptions do we trust least?]**
 
@@ -422,18 +464,19 @@ two points.
 
 - **FBO data.** Actual volumes, market share, staffing, service times and costs from an FBO would
   replace the remaining assumptions, including the assumed baseline schedule.
+- **Dispatch allowance.** We compared allowances of 15, 30 and 60 minutes. On the baseline, longer
+  allowances kept improving departures at the cost of longer piston waits (Appendix B); a finer search
+  together with the schedule would settle the best value.
 - **Input uncertainty.** Bootstrapping the days in the arrival data, rebuilding λ(t) and rerunning
   would show how much the confidence intervals widen once uncertainty in the inputs is included.
 - **More history.** Earlier years of OpenSky data would firm up the hourly profile and the
   overdispersion estimate.
 - **Linked departures.** Generating departures from arrivals through a stay-time distribution would
   capture based and visiting aircraft more faithfully.
-- **Truck capacity.** Finite truck capacity with refill trips to the fuel farm.
+- **Truck capacity and batching.** Finite truck capacity with refill trips, and the setup time saved
+  when one truck run serves several deferred piston requests.
 - **Lost business.** Customers who leave or buy fuel elsewhere when waits are long.
-- **Travel time on the ramp.** Driving time between the FBO and each aircraft's parking spot, since
-  some club aircraft sit across a runway from the fuel trucks (Section 1).
-- **Robust schedule search.** A formal search that minimises worst-case or average cost across the
-  scenarios, instead of the one fixed candidate tested in Section 6.4.
+- **Ramp geography.** Driving time between every job and the next, not only for the old T-hangars.
 
 ## 9. Reflection
 
@@ -455,6 +498,12 @@ made along the way, and the alternatives considered, are logged in `DECISIONS.md
 
 ## References
 
+ACUKWIK FBO Connection (2011). FBO fuel pricing: seeking a silver bullet. (Average Jet-A margin
+of $1.30–1.60 per gallon, from NATA seminar feedback.)
+
+City of Arlington, Texas. Arlington Municipal Airport FBO fuel markup schedule (100LL $1.75 and
+Jet-A $2.50 per gallon over cost).
+
 Green, L. V., Kolesar, P. J., and Whitt, W. (2007). Coping with time-varying demand when setting
 staffing requirements for a service system. _Production and Operations Management_ 16(1), 13–39.
 
@@ -464,3 +513,90 @@ thinning. _Naval Research Logistics Quarterly_ 26(3), 403–413.
 Schäfer, M., Strohmeier, M., Lenders, V., Martinovic, I., and Wilhelm, M. (2014). Bringing up
 OpenSky: A large-scale ADS-B sensor network for research. _ACM/IEEE International Conference on
 Information Processing in Sensor Networks_, April 2014.
+
+## Appendix A. Parameters {.unnumbered}
+
+Every parameter in `config.yaml`, with its source tag. The full source notes (data files, citations and
+the `DECISIONS.md` entry behind each assumption) are in the file itself.
+
+| Parameter | Value | Units | Source |
+|:----------------------------------|:-----------------|:------------------------------------|:-----------|
+| run.n\_reps | 200 | replications (days) | ASSUMPTION |
+| run.master\_seed | 174 | integer seed | ASSUMPTION |
+| run.warmup\_min | 240 | minutes | ASSUMPTION |
+| run.drain\_hours | 24 | hours after day end that unfinished jobs may still run | ASSUMPTION |
+| demand.fbo\_share | 0.5 | fraction of North Field itinerant traffic | ASSUMPTION |
+| demand.field\_arrivals\_weekday | 58.8 | aircraft arrivals per day (whole North Field; ADS-B lower bound) | DATA |
+| demand.field\_arrivals\_weekend | 56.2 | aircraft arrivals per day (whole North Field; ADS-B lower bound) | DATA |
+| demand.demand\_mult | 1.0 | multiplier on all rates (sensitivity) | ASSUMPTION |
+| demand.hourly\_shape | 24 values (hourly profile) | share of weekday arrivals by local hour of day 0..23 (normalised to sum 1 in code) | DATA |
+| demand.field\_departures\_weekday | 58.5 | aircraft departures per day (whole North Field; ADS-B lower bound) | DATA |
+| demand.field\_departures\_weekend | 52.9 | aircraft departures per day (whole North Field; ADS-B lower bound) | DATA |
+| demand.dep\_hourly\_shape | 24 values (hourly profile) | share of weekday departures by local hour of day 0..23 (normalised to sum 1 in code) | DATA |
+| demand.class\_names | [piston, turboprop, light_mid_jet, large_jet] | label | ASSUMPTION |
+| demand.class\_probs | [0.418, 0.081, 0.328, 0.173] | probability | DATA |
+| demand.fuel\_type | [100LL, JetA, JetA, JetA] | label per class | ASSUMPTION |
+| demand.p\_fuel\_on\_arrival | [0.35, 0.5, 0.4, 0.5] | probability per class | ASSUMPTION |
+| demand.dep\_jobset\_probs | [0.7, 0.2, 0.1] | probability of [fuel only, tow only, fuel+tow] | ASSUMPTION |
+| demand.lead\_min | 30 | minutes (minimum request lead time) | ASSUMPTION |
+| demand.lead\_mean\_excess | 90 | minutes (mean of exponential added to lead_min) | ASSUMPTION |
+| demand.daily\_cv | 0.1 | coefficient of variation of a random daily rate multiplier (0 = plain Poisson; >0 = doubly stochastic extension) | DATA |
+| demand.lead\_max | 480 | minutes (lead time truncated here) | ASSUMPTION |
+| demand.p\_call\_ahead | [0.0, 0.5, 1.0, 1.0] | probability per class that the crew calls the FBO before landing | ASSUMPTION |
+| demand.call\_ahead\_min | 30 | minutes before touchdown the FBO is told | ASSUMPTION |
+| demand.call\_ahead\_walkout\_min | 5 | minutes before touchdown a tech walks out to the spot for an announced aircraft | ASSUMPTION |
+| demand.p\_remote | [0.3, 0.0, 0.0, 0.0] | probability per class that the aircraft is parked at the old T-hangars (far end of North Field) | ASSUMPTION |
+| demand.p\_quick\_turn | [0.5, 1.0, 1.0, 1.0] | probability per class that arrival fuel is requested as a quick turn (otherwise deferred) | ASSUMPTION |
+| service.park\_min | 10 | minutes | ASSUMPTION |
+| service.park\_max | 15 | minutes (Uniform(park_min, park_max)) | ASSUMPTION |
+| service.tow\_min | 8 | minutes | ASSUMPTION |
+| service.tow\_max | 15 | minutes (Uniform, 1 tech) | ASSUMPTION |
+| service.gallons\_shape | [2, 2, 2, 2] | gamma shape per class | ASSUMPTION |
+| service.gallons\_scale | [12, 75, 175, 500] | gallons (gamma scale) per class | ASSUMPTION |
+| service.gallons\_lo | [5, 30, 100, 300] | gallons truncation lower bound | ASSUMPTION |
+| service.gallons\_hi | [60, 350, 900, 2200] | gallons truncation upper bound | ASSUMPTION |
+| service.fuel\_setup\_min | [5, 8, 8, 8] | minutes per class (hookup, grounding, paperwork) | ASSUMPTION |
+| service.pump\_rate | 100LL: 30, JetA: 100 | gallons per minute | ASSUMPTION |
+| service.duration\_mult | 1.0 | multiplier on every job duration (what-if knob for Experiment 2b only) | ASSUMPTION |
+| service.remote\_drive\_min | 10 | minutes one way for a truck to drive to the old T-hangars (added twice to a fuel job there) | ASSUMPTION |
+| service.defer\_window\_min | 120 | minutes after touchdown by which non-quick-turn fuel is normally delivered (its EDF deadline) | ASSUMPTION |
+| service.arrival\_target\_wait | 60 | minutes; EDF treats an unannounced arrival as having deadline = touchdown + this | ASSUMPTION |
+| resources.trucks | 100LL: 1, JetA: 2 | count | ASSUMPTION |
+| costs.labor\_per\_tech\_hour | 45 | USD per tech-hour (loaded) | ASSUMPTION |
+| costs.late\_departure | 200 | USD per late departure | ASSUMPTION |
+| costs.arrival\_wait\_per\_min | 1 | USD per arrival-minute waiting to be parked | ASSUMPTION |
+| costs.truck\_per\_day | 100LL: 100, JetA: 150 | USD per truck per day (lease + maintenance + insurance) | ASSUMPTION |
+| costs.target\_on\_time | 0.95 | fraction of departures on time | ASSUMPTION |
+| costs.target\_p90\_wait\_called | 5 | minutes; 90% of called-ahead arrivals met within this time (mean over days of the daily 90th percentile) | ASSUMPTION |
+| costs.target\_p90\_wait\_unannounced | 10 | minutes; 90% of unannounced arrivals (pistons, some turboprops) met within this time | ASSUMPTION |
+| costs.fuel\_margin | 100LL: 1.0, JetA: 1.45 | USD gross margin per gallon | PUBLISHED |
+| shifts.shift\_hours | 8 | hours | ASSUMPTION |
+| shifts.start\_hours | 14 values (hourly profile) | hour of day a shift may start | ASSUMPTION |
+| shifts.min\_staff | 1 | minimum techs on shift in every hour (FBO is open 24 h) | ASSUMPTION |
+| shifts.baseline\_starts | 6: 2, 14: 2, 22: 1 | techs starting at each hour: plausible current schedule (day / swing / night) | ASSUMPTION |
+| shifts.tech\_cap | 12 | max total techs scheduled per day | ASSUMPTION |
+| sipp.wait\_threshold\_min | 15 | minutes; SIPP staffs each hour so that P(wait > threshold) <= max_prob | ASSUMPTION |
+| sipp.max\_prob | 0.05 | probability | ASSUMPTION |
+| scenarios.event\_day\_mult | 1.6 | demand multiplier on a busy event day | ASSUMPTION |
+| scenarios.event\_day\_class\_probs | [0.1, 0.1, 0.4, 0.4] | class mix on an event day (jet-heavy) | ASSUMPTION |
+| scenarios.slow\_fuel\_pump\_jeta | 50 | gallons per minute; Jet-A pump rate in the longer-jet-fueling scenario | ASSUMPTION |
+| scenarios.slow\_fuel\_setup | [5, 16, 16, 16] | minutes per class; setup in the longer-jet-fueling scenario | ASSUMPTION |
+| scenarios.jsx\_arrivals\_per\_day | 7.2 | JSX arrivals per day at KOAK (1,317 in 184 days), used in the JSX-handled-by-us scenario | DATA |
+| scenarios.overdispersed\_cv | 0.3 | daily_cv used in the overdispersed-demand scenario | ASSUMPTION |
+
+Table: Model parameters (`config.yaml`).
+
+## Appendix B. Dispatch allowance on the baseline schedule {.unnumbered}
+
+| Rule | On time % | Arrival wait, mean (min) | Arrival wait, P90 (min) | Total cost $/day |
+|:------------------------------|:-----------|:-----------|:-----------|:-----------|
+| EDF, arrivals due 5 min after landing | 93.6 ± 1.3 | 3.21 | 11.0 | 2,625 ± 97 |
+| EDF, arrivals due 15 min after landing | 93.6 ± 1.3 | 3.29 | 11.4 | 2,623 ± 95 |
+| EDF, arrivals due 30 min after landing | 94.1 ± 1.3 | 3.48 | 12.2 | 2,596 ± 92 |
+| EDF, arrivals due 45 min after landing | 95.1 ± 1.2 | 3.79 | 13.6 | 2,537 ± 84 |
+| EDF, arrivals due 60 min after landing | 96.1 ± 1.1 | 4.14 | 15.1 | 2,471 ± 77 |
+| EDF, arrivals due 90 min after landing | 97.1 ± 0.9 | 4.87 | 17.8 | 2,412 ± 66 |
+| EDF, arrivals due 120 min after landing | 97.5 ± 0.8 | 5.43 | 19.9 | 2,382 ± 56 |
+| First come, first served | 95.3 ± 1.0 | 4.49 | 16.5 | 2,524 ± 77 |
+
+Table: EDF with different allowances for unannounced arrivals, and first come first served, on the baseline schedule (200 days, `results/exp1_edf_slack_sweep.csv`).
