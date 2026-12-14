@@ -276,11 +276,12 @@ waits more than 24.6 ± 3.1 minutes to be parked. Technicians are busy 41% of th
 trucks 9.5% and the 100LL truck 11.7%. Daily cost is $2,471 ± 77: $1,800 of labor, $400 of trucks,
 $251 of late-departure penalties and $20 of waiting.
 
-The problems are concentrated in the afternoon (Figure 3). Offered work peaks between 11:00 and
-18:00, but the baseline has the same two technicians on duty from 06:00 to 22:00, so departures run
-late and arrivals wait mostly in those hours.
+The problems are concentrated in the afternoon (Figure 3, light bars). Work peaks between 11:00 and
+18:00, but the baseline has the same two technicians on duty from 06:00 to 22:00, so between 14:00
+and 17:00 up to 9% of departures are late, and from 11:00 to 18:00 a third to a half of unannounced
+arrivals wait more than 10 minutes.
 
-![Baseline by hour of day: late departures by scheduled departure hour (top) and mean wait to be parked by arrival hour (bottom), weekday, 200 days.](../results/exp1_hourly_service.pdf)
+![Where each schedule falls short, by hour of day (200 hold-out weekdays). Top: share of departures late, by scheduled departure hour. Bottom: share of unannounced arrivals waiting more than 10 minutes to be parked, by arrival hour. Dashed lines are the limits implied by the standards. Hours with fewer than 100 flights over the 200 days are left blank.](../results/fig_hourly.pdf)
 
 Two further checks set up the rest of the study. With 200 replications the on-time share has a
 half-width of about one point, enough to separate the schedules we compare once common random
@@ -346,6 +347,12 @@ shift is split between 06:00 and 07:00, a 10:00 start covers the late morning, a
 are more than four on duty. The ten cheapest schedules all have six technicians and cost within $10
 of each other, so the exact start hours matter less than the overall shape. The second Jet-A truck
 does not earn its keep on a normal day: it runs under 10% of the time and costs $150.
+
+Hour by hour (Figure 3, dark bars), the recommended schedule removes the afternoon problem: late
+departures stay at or below about 2% in every hour, and in the 11:00–18:00 peak at most about 8% of
+unannounced arrivals wait more than 10 minutes. Its tightest hours are the shoulders: around 09:00
+and from 18:00 to 21:00, 10–16% of unannounced arrivals wait longer than 10 minutes. The daily
+standard is still met, but those are the hours to watch if traffic grows.
 
 ![The baseline, the minimum-cost schedule and the robust schedule of Section 6.6. Each bar is one technician's 8-hour shift; the gray area is the workload in technician-hours per hour.](../results/fig_schedules.pdf)
 
