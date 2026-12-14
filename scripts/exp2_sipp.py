@@ -71,13 +71,13 @@ def main():
         d = ht[ht.plan == name]
         P.step_hours(axes[1], list(100 * d.p_arrival_wait_gt_tau), color=P.SERIES[i], label=name)
         P.step_hours(axes[2], list(100 * d.late_share), color=P.SERIES[i], label=name)
-    axes[0].set_ylabel("techs on shift"); axes[0].set_title("Staffing: SIPP requirement vs. baseline"); axes[0].legend()
+    axes[0].set_ylabel("Techs on shift"); axes[0].set_title("Staffing: SIPP requirement vs. baseline"); axes[0].legend()
     axes[1].axhline(100 * alpha, color=P.MUTED, lw=1, ls="--")
     axes[1].text(6.2, 100 * alpha + 0.2, f"SIPP target {100*alpha:.0f}%", ha="left", fontsize=8, color=P.MUTED)
-    axes[1].set_ylabel(f"% arrivals waiting > {tau} min"); axes[1].set_title("Simulated arrival delay by hour")
+    axes[1].set_ylabel(f"Arrivals waiting > {tau} min, %"); axes[1].set_title("Simulated arrival delay by hour")
     axes[2].axhline(100 * (1 - cfg.costs.target_on_time), color=P.MUTED, lw=1, ls="--")
     axes[2].text(24, 100 * (1 - cfg.costs.target_on_time) - 0.15, "on-time target: at most 5% late", ha="right", va="top", fontsize=8, color=P.MUTED)
-    axes[2].set_ylabel("% departures late"); axes[2].set_title("Simulated late departures by scheduled hour")
+    axes[2].set_ylabel("Departures late, %"); axes[2].set_title("Simulated late departures by scheduled hour")
     P.hour_axis(axes[2]); fig.tight_layout(); fig.savefig(out("exp2a_sipp_vs_sim.png")); plt.close(fig)
 
     # ---------------- 2b: long service times (what-if), where the lag matters
@@ -100,11 +100,11 @@ def main():
         d = h2[h2.plan == name]
         P.step_hours(axes[0], list(d.staff), color=P.SERIES[i], label=name)
         P.step_hours(axes[1], list(100 * d.p_arrival_wait_gt_tau), color=P.SERIES[i], label=name)
-    axes[0].set_ylabel("techs on shift"); axes[0].legend()
+    axes[0].set_ylabel("Techs on shift"); axes[0].legend()
     axes[0].set_title(f"What-if: jobs 4x longer (mean service {s2:.0f} min vs. 60-min periods)")
     axes[1].axhline(100 * alpha, color=P.MUTED, lw=1, ls="--")
     axes[1].text(6.2, 100 * alpha + 0.2, f"SIPP target {100*alpha:.0f}%", ha="left", fontsize=8, color=P.MUTED)
-    axes[1].set_ylabel(f"% arrivals waiting > {tau} min"); axes[1].set_title("Simulated arrival delay by hour")
+    axes[1].set_ylabel(f"Arrivals waiting > {tau} min, %"); axes[1].set_title("Simulated arrival delay by hour")
     P.hour_axis(axes[1]); fig.tight_layout(); fig.savefig(out("exp2b_long_service.png")); plt.close(fig)
 
     print("mean service", s_bar, "| 4x:", s2)

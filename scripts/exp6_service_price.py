@@ -117,7 +117,7 @@ def main():
         ax.errorbar(100 * d.on_time_target, d.total_cost, yerr=d.total_cost_hw, marker="o", color=P.SERIES[i], lw=1.5, capsize=0, label=lab)
         for _, r in d.iterrows():
             ax.annotate(f"{int(r.n_techs)}", (100 * r.on_time_target, r.total_cost), xytext=(4, 4), textcoords="offset points", fontsize=7, color=P.SERIES[i])
-    ax.set_xlabel("on-time target, % of departures"); ax.set_ylabel("minimum total cost, USD per day (hold-out)")
+    ax.set_xlabel("On-time target, % of departures"); ax.set_ylabel("Minimum total cost, USD per day (hold-out)")
     ax.set_title("The price of service (labels = technicians)"); ax.legend(loc="upper left")
     fig.tight_layout(); fig.savefig(out("exp6_service_price.png")); plt.close(fig)
 

@@ -24,7 +24,7 @@ def style():
 def hour_axis(ax):
     ax.set_xlim(0, 24)
     ax.set_xticks(range(0, 25, 3))
-    ax.set_xlabel("hour of day (local)")
+    ax.set_xlabel("Hour of day (local)")
 
 
 def step_hours(ax, y, **kw):

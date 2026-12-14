@@ -64,13 +64,13 @@ def main():
     P.style()
     names = [s[0] for s in scenarios(cfg)]
     cases = ["baseline", "exp3 optimum", "re-optimised"]
-    for metric, hw, xlabel, fname, scale in [("on_time", "on_time_hw", "% departures on time", "exp4_on_time.png", 100),
-                                             ("total_cost", "total_cost_hw", "total cost, USD per day", "exp4_cost.png", 1)]:
+    for metric, hw, xlabel, fname, scale in [("on_time", "on_time_hw", "Departures on time, %", "exp4_on_time.png", 100),
+                                             ("total_cost", "total_cost_hw", "Total cost, USD per day", "exp4_cost.png", 1)]:
         fig, ax = plt.subplots(figsize=(7, 4.6))
         for i, cs in enumerate(cases):
             d = df[df.case == cs].set_index("scenario").loc[names]
             y = [len(names) - 1 - k + (1 - i) * 0.22 for k in range(len(names))]
-            ax.errorbar(scale * d[metric], y, xerr=scale * d[hw], fmt="o", ms=5, color=P.SERIES[i], lw=1.5, capsize=0, label=cs)
+            ax.errorbar(scale * d[metric], y, xerr=scale * d[hw], fmt="o", ms=5, color=P.SERIES[i], lw=1.5, capsize=0, label={"baseline": "Baseline", "exp3 optimum": "Cost optimum (base weekday)", "re-optimised": "Re-optimised for scenario"}[cs])
         if metric == "on_time":
             ax.axvline(100 * cfg.costs.target_on_time, color=P.MUTED, lw=1, ls="--")
             ax.text(100 * cfg.costs.target_on_time, len(names) - 0.4, " target 95%", fontsize=8, color=P.MUTED)

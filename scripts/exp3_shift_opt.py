@@ -96,7 +96,7 @@ def main():
     ax.scatter([100 * b.on_time], [b.total_cost], s=70, facecolors="none", edgecolors=P.INK, linewidths=1.5)
     ax.annotate(f"minimum cost\n{b.schedule}", (100 * b.on_time, b.total_cost), xytext=(-40, 70),
                 textcoords="offset points", ha="center", fontsize=8, arrowprops={"arrowstyle": "-", "color": P.MUTED})
-    ax.set_xlabel("% departures on time (search replications)"); ax.set_ylabel("mean total cost, USD per day")
+    ax.set_xlabel("Departures on time, % (search replications)"); ax.set_ylabel("Mean total cost, USD per day")
     ax.set_xlim(xmin, 100.5)
     ax.set_title("Every evaluated schedule: cost vs. on-time share")
     leg = ax.legend(loc="upper left", markerscale=2.5)
@@ -106,10 +106,10 @@ def main():
 
     lam, s_bar = estimate_workload(cfg)
     fig, ax = plt.subplots(figsize=(7, 3.2))
-    P.step_hours(ax, staff_of(cfg, b.starts), color=P.SERIES[0], label=f"optimised ({b.schedule})")
-    P.step_hours(ax, staff_of(cfg, base_starts), color=P.SERIES[1], label=f"baseline ({label(base_starts)})", ls="--")
-    P.step_hours(ax, list(lam * s_bar / 60), color=P.SERIES[2], label="offered load (job-hours per hour)")
-    ax.set_ylabel("techs"); ax.set_ylim(0, 4.2); P.hour_axis(ax); ax.legend(loc="upper left")
+    P.step_hours(ax, staff_of(cfg, b.starts), color=P.SERIES[0], label=f"Optimised ({b.schedule})")
+    P.step_hours(ax, staff_of(cfg, base_starts), color=P.SERIES[1], label=f"Baseline ({label(base_starts)})", ls="--")
+    P.step_hours(ax, list(lam * s_bar / 60), color=P.SERIES[2], label="Offered load (job-hours per hour)")
+    ax.set_ylabel("Techs"); ax.set_ylim(0, 4.2); P.hour_axis(ax); ax.legend(loc="upper left")
     ax.set_title("Optimised vs. baseline staffing")
     fig.tight_layout(); fig.savefig(out("exp3_staffing.png")); plt.close(fig)
 
