@@ -15,7 +15,7 @@ aircraft within the service standards for about $60 a day more than a plausible 
 | What | Where |
 |---|---|
 | Final report | [`report/Staffing_the_Ramp_final.pdf`](report/Staffing_the_Ramp_final.pdf) (source: `report/final_report.md`) |
-| Video (10 min) | link added on submission |
+| Video (10 min) | [youtu.be/Ct03gCXL9vw](https://youtu.be/Ct03gCXL9vw) |
 | Video slides and script | `slides/Staffing_the_Ramp_video.pptx`, `report/video_script.md` |
 | Code | `src/` (model), `scripts/` (experiments, figures), `tests/` (validation); how to run it is below |
 | Modeling decisions | `DECISIONS.md` (every choice with a real alternative, and why) |
