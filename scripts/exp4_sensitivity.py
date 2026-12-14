@@ -16,6 +16,7 @@ from src.runner import make_demands, run_on_demands
 from src.search import enumerate_optimum, truck_options
 
 REOPT_REPS = 100
+EVENT_DAY_REPS = 50      # event day needs 8-10 techs (hundreds of thousands of patterns); its pick is still judged on 200 hold-out days (D-37)
 
 
 def scenarios(cfg):
@@ -52,7 +53,8 @@ def main():
                         {"scenario": name, "schedule": label(starts), "jeta_trucks": trucks["JetA"],
                          "avgas_trucks": trucks["100LL"], "n_techs": sum(starts.values())})
         t0 = time.time()
-        _, b = enumerate_optimum(c, truck_options(c), n_reps=REOPT_REPS, weekend=weekend, log=lambda s: None)
+        _, b = enumerate_optimum(c, truck_options(c), n_reps=EVENT_DAY_REPS if name == "busy event day" else REOPT_REPS,
+                                weekend=weekend, log=lambda m: print(f"  {name}: {m}", flush=True))
         starts, trucks = b[0], b[1]
         rows.append(ci_row("re-optimised", run_on_demands(c, fresh, staff_of(c, starts), trucks)) |
                     {"scenario": name, "schedule": label(starts), "jeta_trucks": trucks["JetA"],

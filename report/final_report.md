@@ -1,32 +1,20 @@
+---
+title: "Staffing the Ramp"
+subtitle: "A Simulation of FBO Line Service at Oakland North Field"
+author: "Luca Caviness and Patrick Yeh"
+date: "INDENG 174, Simulation for Enterprise-Scale Systems · December 2026"
+---
+
 <!-- Editing notes (delete before submitting):
-  - Layout: title page and executive summary are fenced divs (::: {.titlepage}, ::: {.summary});
-    key findings use ::: {.finding}; TEAM markers are highlighted yellow in the PDF.
+  - [TEAM: ...] markers are sections we write ourselves.
   - Every number comes from results/. If code or config changes, rerun the experiments and
     `python -m scripts.make_report_tables`, then update the text here.
-  - Build the PDF: sh report/build.sh  ->  report/Staffing_the_Ramp_final.pdf
+  - Build the PDF: sh report/build.sh  ->  report/Staffing_the_Ramp_final.pdf (pandoc + XeLaTeX)
 -->
 
-::: {.titlepage}
-[INDENG 174 · Simulation for Enterprise-Scale Systems · Final report]{.kicker}
-
-# Staffing the Ramp
-
-[A simulation of FBO line service at Oakland North Field]{.subtitle}
-
-::: {.answer}
-[RESULT PENDING: one-sentence answer, filled in from the final experiments.]
-:::
-
-![](../results/fig_schedules.png)
-
-[Luca Caviness and Patrick Yeh · December 2026]{.authors}
-:::
-
-::: {.summary}
-## Executive summary
+## Executive summary {.unnumbered}
 
 [RESULT PENDING: drafted from the final experiments; Luca and Patrick to edit.]
-:::
 
 ## 1. Problem and motivation
 
@@ -111,7 +99,7 @@ assumptions (Section 3).
 
 ![How the simulation works. Arrivals and scheduled departures create jobs; the dispatcher assigns them to technicians and fuel trucks; every simulated day is scored on departures, arrival waits and cost.](../results/fig_model.png)
 
-![Three kinds of work on the ramp. A departure's jobs can be done any time between the request and the departure; a jet that calls ahead is met at the spot; an unannounced piston may wait, and its fuel can be deferred if the pilot did not ask for a quick turn.](../results/fig_timelines.png)
+![Three kinds of work on the ramp (minutes, not to scale). A departure's jobs can be done any time between the request and the departure; a jet that calls ahead is met at the spot; an unannounced piston may wait, and its fuel can be deferred if the pilot did not ask for a quick turn.](../results/fig_timelines.png)
 
 **Time and replications.** Time is measured in minutes. One replication is one operating day,
 00:00 to 24:00, preceded by a 4-hour warm-up that is simulated and then discarded so the day does not
@@ -428,7 +416,7 @@ arrivals, which of them need service is assumed, and trucks never refill. Finall
 exact only for the sampled days, and the best four-technician schedule clears the target by less than
 two points.
 
-[\[TEAM: Realism check. Do the baseline outputs (utilisation, waits, late departures) look like what we see on the ramp at North Field? Which assumptions do we trust least?\]]{.team}
+**[TEAM: Realism check. Do the baseline outputs (utilisation, waits, late departures) look like what we see on the ramp at North Field? Which assumptions do we trust least?]**
 
 ## 8. Limitations and further work
 
@@ -449,15 +437,15 @@ two points.
 
 ## 9. Reflection
 
-[\[TEAM: Challenges. What was hard (data access, filtering, the dispatch-rule surprise, ...) and how we handled it.\]]{.team}
+**[TEAM: Challenges. What was hard (data access, filtering, the dispatch-rule surprise, ...) and how we handled it.]**
 
-[\[TEAM: Takeaways. What we learned about the problem and about simulation.\]]{.team}
+**[TEAM: Takeaways. What we learned about the problem and about simulation.]**
 
-[\[TEAM: How the project fits the class. Which lecture methods we used and where (thinning, inversion, acceptance-rejection, DES, output analysis, CRN), with lecture references.\]]{.team}
+**[TEAM: How the project fits the class. Which lecture methods we used and where (thinning, inversion, acceptance-rejection, DES, output analysis, CRN), with lecture references.]**
 
 ## AI-use disclosure
 
-[\[TEAM: review and finalise this disclosure.\]]{.team}
+**[TEAM: review and finalise this disclosure.]**
 
 We built this project in collaboration with Claude (Anthropic), used through Claude Code. We set the
 problem, the model specification, the required methods and the domain judgments, such as which
