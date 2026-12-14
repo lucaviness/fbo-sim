@@ -244,10 +244,10 @@ flights and repeats that search with them included.
 
 ## 5. Validation
 
-Running `python -m pytest -q` executes 31 tests, all of which pass.
+Running `python -m pytest -q` executes 35 tests, all of which pass.
 
 | Check                 | Result                                                                                                                                                                                                                                                                                                            |
-| :-------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| :------------------ | :-------------------------------------------------------------------------------- |
 | Thinning              | Over 2,000 simulated days, the mean count in each of the 24 hours matches the integral of λ(t) within its confidence interval (Bonferroni-adjusted for 24 intervals); variance/mean ≈ 1 in every hour.                                                                                                            |
 | Variate generators    | Kolmogorov–Smirnov tests pass for the uniform, exponential, truncated exponential, and the truncated gamma in all four classes (20,000 draws each); chi-square passes for the class choice; the acceptance–rejection generator's average number of trials matches M(hi − lo)/∫f.                                  |
 | M/M/k                 | With one job type, constant λ, exponential service and technicians only, the probability of waiting and the mean wait match the Erlang C formulas within confidence intervals for (λ, μ, k) = (0.8, 1, 1), (1.5, 1, 2), (4, 1, 5), (8, 1, 10); 30 replications of 20,000 jobs each, first 2,000 deleted.          |
@@ -255,6 +255,7 @@ Running `python -m pytest -q` executes 31 tests, all of which pass.
 | Call-ahead            | A technician who walks out before touchdown waits at the spot and the aircraft waits 0; with one technician, a 40-minute job is held back for an announced jet, while a job that ends in time is not; the generated share of quick turns matches its probability.                                                 |
 | Edge cases            | Zero arrivals; one technician serving in sequence; with one truck and four technicians, three fuel jobs run one after another while a tow starts immediately; a technician finishes the current job after the shift ends; deferred fuel yields to urgent work; the old T-hangar drive is added to fuel jobs only. |
 | Common random numbers | Two schedules see identical demand; adding the new random streams left the earlier streams unchanged.                                                                                                                                                                                                             |
+| FedEx feeders | Switched off, the base-case demand is unchanged; switched on, the generated volume and the evening arrival wave match the data, and feeders need no service on arrival. |
 | Data pipeline         | On synthetic input, airline traffic is dropped, UTC converts to Pacific time, and the overdispersion test recovers a planted day-to-day variation.                                                                                                                                                                |
 
 Table: Validation tests (`tests/`).
@@ -323,7 +324,7 @@ standards. With five, the best schedules get 98% of departures out on time, but 
 still leaves one in ten unannounced aircraft waiting 16.6 minutes. Six technicians are the fewest
 that meet all three standards, and 453 six-technician schedules do (Figure 4).
 
-![Every evaluated schedule: mean daily cost against the share of departures on time, by number of technicians (search days). The circled point is the minimum-cost schedule that meets all three standards.](../results/exp3_cost_vs_ontime.pdf)
+![Every schedule and truck fleet evaluated in the search, on the 200 search days. Left: all of them; right: close-up of the red box. Each diagonal band is one headcount with one, two or three Jet-A trucks (each extra truck adds $150 a day). Five-technician schedules reach 98% on time but none meets the piston standard; the open circles, all with six technicians, meet all three standards, and the cheapest of them is the recommended schedule.](../results/exp3_cost_vs_ontime.pdf)
 
 The cheapest is **06:00, 07:00, 10:00, 13:00, 14:00 and 22:00, with one truck of each type**. On
 the hold-out days:

@@ -14,6 +14,7 @@ $PY -m scripts.exp8_feeders       > results/exp8_log.txt   # needs exp3, exp6, e
 $PY -m scripts.exp4_sensitivity   > results/exp4_log.txt   # needs exp3
 $PY -m scripts.fig_schedules
 $PY -m scripts.fig_service_price
+$PY -m scripts.fig_cost_vs_ontime
 $PY -m scripts.fig_diagrams
 $PY -m scripts.make_report_tables
 sh report/build.sh                     # report/Staffing_the_Ramp_final.pdf
