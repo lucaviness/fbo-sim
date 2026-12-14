@@ -3,7 +3,7 @@
 Top: share of departures late, by scheduled departure hour (target: at most 5%).
 Bottom: share of unannounced arrivals (pistons and some turboprops) waiting more than 10 minutes to
 be parked, by arrival hour; the standard is that 90% are met within 10 minutes, so at most 10%.
-Hours with fewer than MIN_OBS observations over all days are left blank (too few flights to say).
+Hours with fewer than MIN_OBS observations over all days are shaded gray (too few flights to say).
 Simulates both schedules on the 200 hold-out days (common random numbers): a few seconds.
 Run:  .venv/bin/python -m scripts.fig_hourly      (needs results/exp3_best.json)
 """
@@ -58,16 +58,22 @@ def main():
         for i, (name, col, late, arr) in enumerate(data):
             y = late if k == 0 else arr
             ax.bar(h + 0.5 + (i - 0.5) * w, np.nan_to_num(y), width=w, color=col, edgecolor=P.INK, lw=0.3)
+        masked = np.isnan(data[0][2 + k]) & np.isnan(data[1][2 + k])
+        for hh in np.where(masked)[0]:
+            ax.axvspan(hh, hh + 1, color="#efefef", lw=0, zorder=0)
+        runs = np.split(np.where(masked)[0], np.where(np.diff(np.where(masked)[0]) != 1)[0] + 1)
+        first = max(runs, key=len) if masked.any() else []
+        if len(first) >= 3:
+            ax.text((first[0] + first[-1] + 1) / 2, 0.97, "Too few\nflights", transform=ax.get_xaxis_transform(),
+                    ha="center", va="top", fontsize=7, color=P.MUTED)
         ax.axhline(target, color=P.INK, lw=0.9, ls="--")
-        ax.text(0.3, target, f" limit {target:.0f}%", va="bottom", ha="left", fontsize=7.5, color=P.INK)
+        ax.text(23.9, target, f"limit {target:.0f}% ", va="bottom", ha="right", fontsize=7.5, color=P.INK)
         ax.set_ylabel(ylab)
         ymax = np.nanmax([np.nanmax(d[2 + k]) for d in data])
         ax.set_ylim(0, max(ymax * 1.12, target * 1.5))
         ax.grid(axis="x", visible=False)
-    axes[0].legend(handles=[Patch(fc=c, ec=P.INK, lw=0.3, label=n) for n, c, *_ in data], loc="upper left",
+    axes[0].legend(handles=[Patch(fc=c, ec=P.INK, lw=0.3, label=n) for n, c, *_ in data], loc="upper right",
                    fontsize=7.5, frameon=False)
-    axes[1].text(4.5, axes[1].get_ylim()[1] * 0.5, "Blank hours: too few\nflights to estimate", ha="center", va="center",
-                 fontsize=7.5, color=P.MUTED)
     axes[1].set_xlim(0, 24); axes[1].set_xticks(range(0, 25, 3)); axes[1].set_xlabel("Hour of day (local)")
     fig.tight_layout(); P.save(fig, out("fig_hourly.png")); plt.close(fig)
     print("wrote results/fig_hourly.png")

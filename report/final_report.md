@@ -281,7 +281,7 @@ The problems are concentrated in the afternoon (Figure 3, light bars). Work peak
 and 17:00 up to 9% of departures are late, and from 11:00 to 18:00 a third to a half of unannounced
 arrivals wait more than 10 minutes.
 
-![Where each schedule falls short, by hour of day (200 hold-out weekdays). Top: share of departures late, by scheduled departure hour. Bottom: share of unannounced arrivals waiting more than 10 minutes to be parked, by arrival hour. Dashed lines are the limits implied by the standards. Hours with fewer than 100 flights over the 200 days are left blank.](../results/fig_hourly.pdf)
+![Where each schedule falls short, by hour of day (200 hold-out weekdays). Top: share of departures late, by scheduled departure hour. Bottom: share of unannounced arrivals waiting more than 10 minutes to be parked, by arrival hour. Dashed lines are the limits implied by the standards. Gray hours had fewer than 100 flights over the 200 days, too few to estimate; elsewhere a missing bar means zero.](../results/fig_hourly.pdf)
 
 Two further checks set up the rest of the study. With 200 replications the on-time share has a
 half-width of about one point, enough to separate the schedules we compare once common random
