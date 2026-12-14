@@ -30,7 +30,8 @@ def hourly_counts(cfg, weekend=False, departures=False):
 
 def rep_streams(master_seed, rep):
     ss = np.random.SeedSequence([master_seed, rep])
-    names = ["arr_t", "dep_t", "arr_attr", "dep_attr", "day"]
+    # "arr_extra" was added later (call-ahead, quick turn); spawn keys of the first five are unchanged
+    names = ["arr_t", "dep_t", "arr_attr", "dep_attr", "day", "arr_extra"]
     return dict(zip(names, (np.random.default_rng(s) for s in ss.spawn(len(names)))))
 
 
@@ -73,18 +74,25 @@ def generate_demand(cfg, rep, weekend=False):
     # ---- arrivals: NHPP by thinning, each needs parking; some then request fuel
     f, lmax = hourly_rate_fn(hourly_counts(cfg, weekend) * mult)
     t_arr = thin_nhpp(f, lmax, -W, DAY, rs["arr_t"])
-    ra = rs["arr_attr"]
+    ra, rx = rs["arr_attr"], rs["arr_extra"]
     tgt = s.arrival_target_wait
     for i, t in enumerate(t_arr):
         c = V.discrete_inv(ra, d.class_probs)
         park = dm * V.uniform_inv(ra, s.park_min, s.park_max)
         wants = ra.random() < d.p_fuel_on_arrival[c]
+        calls = rx.random() < d.p_call_ahead[c]          # both drawn for every arrival (stream stays in step)
+        quick = rx.random() < d.p_quick_turn[c]
         fj = None
         if wants:
             g = gallons(cfg, ra, c)
+            fdl = t + (tgt if quick else s.defer_window_min)   # no quick turn: fold into quieter time (D-32)
             fj = new("fuel", "arr", ("a", i), None, dm * fuel_time(cfg, c, g), ftype=d.fuel_type[c],
-                     prio_deadline=t + tgt)  # release set when parking ends; priority keeps the arrival-time clock (D-07)
-        new("park", "arr", ("a", i), t, park, prio_deadline=t + tgt, follow=fj)
+                     prio_deadline=fdl, deferred=not quick)  # release set when parking ends; clock from arrival (D-07)
+        if calls:                                          # call-ahead (D-31): tech walks out before touchdown
+            new("park", "arr", ("a", i), max(t - d.call_ahead_walkout_min, -W), park, prio_deadline=t, follow=fj,
+                ready=t, announce=t - d.call_ahead_min)
+        else:
+            new("park", "arr", ("a", i), t, park, prio_deadline=t + tgt, follow=fj, ready=t)
 
     # ---- scheduled departures: NHPP by thinning on the departure profile; jobs released one lead time before
     fd, lmaxd = hourly_rate_fn(hourly_counts(cfg, weekend, departures=True) * mult)

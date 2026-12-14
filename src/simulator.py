@@ -10,21 +10,27 @@ A job is eligible unless it is a fuel job and no truck of its fuel type is free.
 Fuel job needs 1 tech + 1 truck of its type held for the whole job. Jobs are never preempted.
 If the staffing level drops below the number busy, nobody is dispatched until enough jobs finish
 (a tech whose shift ends finishes the current job first).
+
+Call-ahead arrivals (DECISIONS D-31): a parking job may be ANNOUNCED before it is released. The
+FBO then (a) does not start a job that would still be running when an announced parking job is
+released, if that would leave no tech free for it (reservation), and (b) starts released announced
+parking jobs before anything else. A tech who starts a parking job before the aircraft has landed
+(job.ready) waits at the spot: the job lasts (ready - start) + parking time.
 """
 import heapq
 import itertools
 
 from .dispatch import RULES
 
-DONE, RELEASE, TICK = 0, 1, 2
+DONE, RELEASE, TICK, ANNOUNCE = 0, 1, 2, 3
 
 
 class Job:
     __slots__ = ("id", "kind", "origin", "ac", "release", "dur", "ftype", "deadline",
-                 "prio_deadline", "follow", "start", "finish")
+                 "prio_deadline", "follow", "start", "finish", "ready", "announce", "deferred")
 
     def __init__(self, id, kind, origin, ac, release, dur, ftype=None, deadline=None,
-                 prio_deadline=None, follow=None):
+                 prio_deadline=None, follow=None, ready=None, announce=None, deferred=False):
         self.id = id
         self.kind = kind            # 'park' | 'fuel' | 'tow'
         self.origin = origin        # 'arr' (arrival stream) | 'dep' (scheduled departure)
@@ -35,6 +41,9 @@ class Job:
         self.deadline = deadline    # departure time (dep jobs)
         self.prio_deadline = prio_deadline if prio_deadline is not None else deadline
         self.follow = follow        # job released when this one finishes (fuel after parking)
+        self.ready = ready          # park jobs: touchdown time (a tech starting earlier waits at the spot)
+        self.announce = announce    # call-ahead time (None = unannounced)
+        self.deferred = deferred    # fuel without quick turn: may be folded into quieter time
         self.start = None
         self.finish = None
 
@@ -60,6 +69,8 @@ def simulate(jobs, staff, trucks, rule="edf_fcfs", t_start=0.0, t_stop=None, dra
     for j in jobs:
         if id(j) not in followers:
             heapq.heappush(heap, (j.release, RELEASE, next(seq), j))
+            if j.announce is not None:
+                heapq.heappush(heap, (max(j.announce, t_start), ANNOUNCE, next(seq), j))
     if t_stop is None:
         t_stop = max((j.release for j in jobs), default=t_start)
     t_end = t_stop + drain_min
@@ -75,6 +86,8 @@ def simulate(jobs, staff, trucks, rule="edf_fcfs", t_start=0.0, t_stop=None, dra
 
     free = dict(trucks)
     queue, busy = [], 0
+    announced = []                                      # announced, not yet released
+
     n_sys = 0
     area_sys = area_q = area_busy = 0.0
     t_prev = t_start
@@ -103,6 +116,11 @@ def simulate(jobs, staff, trucks, rule="edf_fcfs", t_start=0.0, t_stop=None, dra
             elif kind == RELEASE:
                 queue.append(job)
                 n_sys += 1
+                if job.announce is not None and job in announced:
+                    announced.remove(job)
+            elif kind == ANNOUNCE:
+                if job.start is None and job.release > t:
+                    announced.append(job)
             # TICK: nothing to do except trigger dispatch below
         cap = staff_at(t)
         while busy < cap and queue:
@@ -110,6 +128,16 @@ def simulate(jobs, staff, trucks, rule="edf_fcfs", t_start=0.0, t_stop=None, dra
             for j in queue:
                 if j.kind == "fuel" and free.get(j.ftype, 0) <= 0:
                     continue                            # no truck: skip even though tech is free
+                if j.announce is not None:              # pre-assigned call-ahead parking goes first
+                    if best is None or best.announce is None or key(j) < key(best):
+                        best = j
+                    continue
+                if best is not None and best.announce is not None:
+                    continue
+                if announced:                           # keep a tech for announced aircraft
+                    k = sum(1 for a in announced if a.release < t + j.dur)
+                    if busy + 1 + k > cap:
+                        continue
                 if best is None or key(j) < key(best):
                     best = j
             if best is None:
@@ -119,6 +147,7 @@ def simulate(jobs, staff, trucks, rule="edf_fcfs", t_start=0.0, t_stop=None, dra
             busy += 1
             if best.kind == "fuel":
                 free[best.ftype] -= 1
-            heapq.heappush(heap, (t + best.dur, DONE, next(seq), best))
+            stand_by = max(0.0, best.ready - t) if best.ready is not None else 0.0
+            heapq.heappush(heap, (t + stand_by + best.dur, DONE, next(seq), best))
         t_last = t
     return SimResult(jobs, area_sys, area_q, area_busy, t_start, t_last)

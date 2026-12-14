@@ -2,7 +2,7 @@
 
 A schedule = {start_hour: n_techs} + truck counts. Objective: mean daily total cost
 (labor + trucks + late-departure penalties + arrival-wait cost), subject to mean on-time share
->= target. Enumerate by total techs n = n_min, n_min+1, ...  Any schedule with n techs costs at
+>= target and mean daily 90th-percentile arrival wait <= target_p90_wait (D-33). Enumerate by total techs n = n_min, n_min+1, ...  Any schedule with n techs costs at
 least n * 8 h * wage + cheapest truck fleet, so once that lower bound exceeds the best feasible
 cost found, no larger n can win and we stop. The result is the exact optimum of the
 sample-average problem on the search replications (not a heuristic).
@@ -47,12 +47,12 @@ def _eval(task):
     cfg = _W["cfg"]
     df = run_on_demands(cfg, _W["dem"], staffing_from_starts(starts, cfg.shifts.shift_hours), trucks, rule)
     return (starts, trucks, float(df["total_cost"].mean()), float(np.nanmean(df["on_time"])),
-            float(df["mean_wait"].mean()))
+            float(df["mean_wait"].mean()), float(df["p90_wait"].mean()))
 
 
 def enumerate_optimum(cfg, truck_options, n_reps=None, first_rep=0, weekend=False, rule="edf_fcfs",
                       processes=None, log=print):
-    """Returns (list of all evaluated rows, best row). Row = (starts, trucks, cost, on_time, wait)."""
+    """Returns (list of all evaluated rows, best row). Row = (starts, trucks, cost, on_time, wait, p90 wait)."""
     sh, c = cfg.shifts, cfg.costs
     n_reps = cfg.run.n_reps if n_reps is None else n_reps
     per_tech = sh.shift_hours * c.labor_per_tech_hour
@@ -67,7 +67,7 @@ def enumerate_optimum(cfg, truck_options, n_reps=None, first_rep=0, weekend=Fals
             tasks = [(p, t, rule) for p in pats for t in truck_options]
             out = pool.map(_eval, tasks, chunksize=64) if tasks else []
             rows += out
-            feas = [r for r in out if r[3] >= c.target_on_time]
+            feas = [r for r in out if feasible(r, c)]
             if feas:
                 b = min(feas, key=lambda r: r[2])
                 if best is None or b[2] < best[2]:
@@ -75,6 +75,10 @@ def enumerate_optimum(cfg, truck_options, n_reps=None, first_rep=0, weekend=Fals
             log(f"n={n}: {len(pats)} patterns x {len(truck_options)} truck fleets, "
                 f"{len(feas)} feasible, best so far {best[2] if best else None}")
     return rows, best
+
+
+def feasible(row, costs):
+    return row[3] >= costs.target_on_time and row[5] <= costs.target_p90_wait
 
 
 def truck_options(cfg, max_jeta=3, max_100ll=2):

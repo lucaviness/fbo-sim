@@ -25,8 +25,8 @@ def label(starts):
 
 def to_frame(rows):
     return pd.DataFrame([{"schedule": label(s), "n_techs": sum(s.values()), "jeta_trucks": t["JetA"],
-                          "avgas_trucks": t["100LL"], "total_cost": c, "on_time": ot, "mean_wait": w,
-                          "starts": s, "trucks": t} for s, t, c, ot, w in rows])
+                          "avgas_trucks": t["100LL"], "total_cost": c, "on_time": ot, "mean_wait": w, "p90_wait": p9,
+                          "starts": s, "trucks": t} for s, t, c, ot, w, p9 in rows])
 
 
 def main():
@@ -40,7 +40,7 @@ def main():
     df.drop(columns=["starts", "trucks"]).to_csv(out("exp3_all_evaluated.csv"), index=False)
 
     # --- hold-out evaluation of the top 10 feasible + the baseline, all on the same fresh demand
-    top = df[df.on_time >= target].nsmallest(10, "total_cost")
+    top = df[(df.on_time >= target) & (df.p90_wait <= cfg.costs.target_p90_wait)].nsmallest(10, "total_cost")
     fresh = make_demands(cfg, N, first_rep=FRESH)
     base_starts = {int(k): v for k, v in cfg.shifts.baseline_starts.items()}
     base_df = run_on_demands(cfg, fresh, staff_of(cfg, base_starts))
@@ -62,7 +62,7 @@ def main():
                                  "label": b.schedule, "search_cost": b.total_cost, "search_on_time": b.on_time})
 
     # --- truck decision: best shift pattern for each fleet
-    fleet = (df[df.on_time >= target].sort_values("total_cost")
+    fleet = (df[(df.on_time >= target) & (df.p90_wait <= cfg.costs.target_p90_wait)].sort_values("total_cost")
              .groupby(["jeta_trucks", "avgas_trucks"], as_index=False).first()
              .drop(columns=["starts", "trucks"]))
     fleet.to_csv(out("exp3_best_by_fleet.csv"), index=False)

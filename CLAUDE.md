@@ -21,7 +21,8 @@ matter more than sophistication. Explain choices in plain language.
 3. **Domain facts not to override without asking us:** two work streams (random arrivals needing
    10-15 min parking; scheduled departures with deadlines); fueling needs one tech AND one truck of
    the right fuel type; headline metric is the share of departures with all jobs done by departure
-   time, arrival wait is secondary; arrivals do not abandon; techs work fixed 8-hour shifts.
+   time, and 90% of arrivals must be met within 5 minutes (D-33); arrivals do not abandon; techs
+   work fixed 8-hour shifts; jets call ahead, piston fuel may be a quick turn or deferred (D-31, D-32).
 4. **Validation before experiments.** `python -m pytest -q` must pass before any experiment result
    is trusted or committed.
 5. **Every number in the report is regenerable.** Change code or config -> rerun the affected

@@ -17,7 +17,7 @@ def fcfs(job):
 
 
 def arrivals_first(job):
-    return (0 if job.origin == "arr" else 1, job.prio_deadline, job.id)
+    return (0 if job.origin == "arr" and not job.deferred else 1, job.prio_deadline, job.id)
 
 
 RULES = {"edf_fcfs": edf_fcfs, "fcfs": fcfs, "arrivals_first": arrivals_first}

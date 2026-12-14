@@ -18,9 +18,17 @@ def replication_metrics(res, cfg, staff, trucks):
     n_late = sum(1 for v in deps.values() if not all(v))
     on_time = (n_dep - n_late) / n_dep if n_dep else float("nan")
     # --- arrival wait to start parking (arrivals that arrive in the measured day)
-    waits = [j.start - j.release for j in jobs
-             if j.kind == "park" and 0.0 <= j.release < DAY and j.start is not None]
-    n_unparked = sum(1 for j in jobs if j.kind == "park" and 0.0 <= j.release < DAY and j.start is None)
+    # wait = time from touchdown until a tech starts parking it (0 if a tech was already at the spot)
+    waits = [max(0.0, j.start - j.ready) for j in jobs
+             if j.kind == "park" and 0.0 <= j.ready < DAY and j.start is not None]
+    n_unparked = sum(1 for j in jobs if j.kind == "park" and 0.0 <= j.ready < DAY and j.start is None)
+    # deferred (no quick turn) fuel: share finished within the deferral window
+    dfr = [j.finish is not None and j.finish <= j.prio_deadline for j in jobs
+           if j.kind == "fuel" and j.deferred and 0.0 <= j.prio_deadline - cfg.service.defer_window_min < DAY]
+    # quick-turn arrival fuel: minutes from aircraft touchdown until fueling is finished
+    qt = [j.finish - (j.prio_deadline - cfg.service.arrival_target_wait) for j in jobs
+          if j.kind == "fuel" and j.origin == "arr" and not j.deferred and j.finish is not None
+          and 0.0 <= j.prio_deadline - cfg.service.arrival_target_wait < DAY]
     mean_wait = float(np.mean(waits)) if waits else float("nan")
     p90_wait = float(np.percentile(waits, 90)) if waits else float("nan")
     # --- utilisation inside [0, DAY)
@@ -45,6 +53,8 @@ def replication_metrics(res, cfg, staff, trucks):
         "on_time": on_time, "n_dep": n_dep, "n_late": n_late,
         "mean_wait": mean_wait, "p90_wait": p90_wait, "n_arr": len(waits) + n_unparked,
         "tech_util": tech_util,
+        "deferred_in_window": float(np.mean(dfr)) if dfr else float("nan"),
+        "quick_turn_minutes": float(np.mean(qt)) if qt else float("nan"),
         "labor_cost": labor, "penalty_cost": penalty, "wait_cost": wait_cost,
         "truck_cost": truck_cost,
         "total_cost": labor + truck_cost + penalty + wait_cost,
@@ -70,9 +80,9 @@ def hourly_metrics(res, tau):
         out["dep_n"][h] += 1
         out["dep_late"][h] += (not ok)
     for j in res.jobs:
-        if j.kind == "park" and 0.0 <= j.release < DAY:
-            h = int(j.release // 60)
-            w = (j.start - j.release) if j.start is not None else float("inf")
+        if j.kind == "park" and 0.0 <= j.ready < DAY:
+            h = int(j.ready // 60)
+            w = max(0.0, j.start - j.ready) if j.start is not None else float("inf")
             out["arr_n"][h] += 1
             out["arr_gt_tau"][h] += (w > tau)
             out["arr_wait_sum"][h] += min(w, DAY)

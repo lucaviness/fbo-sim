@@ -30,6 +30,10 @@ demand:
   lead_mean_excess:      {value: 90,  units: "minutes (mean of exponential added to lead_min)", source: ASSUMPTION}
   daily_cv: {value: 0.1, units: "coefficient of variation of a random daily rate multiplier (0 = plain Poisson; >0 = doubly stochastic extension)", source: "DATA: OpenSky REST API, KOAK GA/business arrivals 1 May-31 Oct 2026 (results/data_profile.json; DECISIONS D-24..D-26)"}
   lead_max:              {value: 480, units: "minutes (lead time truncated here)", source: ASSUMPTION}
+  p_call_ahead:          {value: [0.0, 0.5, 1.0, 1.0], units: "probability per class that the crew calls the FBO before landing", source: "ASSUMPTION: jets always call ahead (Luca, line-service experience); turboprops a mix, set to 0.5 (NBAA describes call-ahead as routine for crewed business aircraft; nothing type-specific found); pistons arrive unannounced (D-31)"}
+  call_ahead_min:        {value: 30, units: "minutes before touchdown the FBO is told", source: "ASSUMPTION: Luca, line-service experience (D-31)"}
+  call_ahead_walkout_min: {value: 5, units: "minutes before touchdown a tech walks out to the spot for an announced aircraft", source: "ASSUMPTION: D-31"}
+  p_quick_turn:          {value: [0.5, 1.0, 1.0, 1.0], units: "probability per class that arrival fuel is requested as a quick turn (otherwise deferred)", source: "ASSUMPTION: Luca, about half of flight-school/club piston requests are quick turns; other classes treated as quick turns (D-32)"}
 
 service:
   park_min:        {value: 10, units: "minutes", source: ASSUMPTION}
@@ -43,6 +47,7 @@ service:
   fuel_setup_min:  {value: [5, 8, 8, 8], units: "minutes per class (hookup, grounding, paperwork)", source: ASSUMPTION}
   pump_rate:       {value: {100LL: 30, JetA: 100}, units: "gallons per minute", source: ASSUMPTION}
   duration_mult:   {value: 1.0, units: "multiplier on every job duration (what-if knob for Experiment 2b only)", source: ASSUMPTION}
+  defer_window_min: {value: 120, units: "minutes after touchdown by which non-quick-turn fuel is normally delivered (its EDF deadline)", source: "ASSUMPTION: Luca, usually within about 2 hours (D-32)"}
   arrival_target_wait: {value: 15, units: "minutes; EDF treats an arrival as having deadline = release + this", source: ASSUMPTION}
 
 resources:
@@ -54,6 +59,7 @@ costs:
   arrival_wait_per_min: {value: 1,   units: "USD per arrival-minute waiting to be parked", source: ASSUMPTION}
   truck_per_day:       {value: {100LL: 100, JetA: 150}, units: "USD per truck per day (lease + maintenance + insurance)", source: ASSUMPTION}
   target_on_time:      {value: 0.95, units: "fraction of departures on time", source: ASSUMPTION}
+  target_p90_wait:     {value: 5, units: "minutes; 90% of arrivals must be met by a tech within this time (mean over days of the daily 90th percentile)", source: "ASSUMPTION: Luca, pilots expect to be marshaled on arrival (D-33)"}
 
 shifts:
   shift_hours:     {value: 8, units: "hours", source: ASSUMPTION}

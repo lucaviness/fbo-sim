@@ -44,7 +44,7 @@ def estimate_workload(cfg, n_days=2000, first_rep=1_000_000, weekend=False):
     dur_sum, n_jobs = 0.0, 0
     for r in range(first_rep, first_rep + n_days):
         jobs, _ = generate_demand(cfg, r, weekend)
-        park_end = {j.ac: j.release + j.dur for j in jobs if j.kind == "park"}
+        park_end = {j.ac: max(j.release, j.ready if j.ready is not None else j.release) + j.dur for j in jobs if j.kind == "park"}
         for j in jobs:
             rel = j.release if j.release is not None else park_end[j.ac]
             if 0.0 <= rel < 1440.0:
